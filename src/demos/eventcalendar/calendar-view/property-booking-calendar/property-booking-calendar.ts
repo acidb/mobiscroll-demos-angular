@@ -1,6 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import {
+  MbscCalendarDayData,
   MbscCalendarEvent,
   MbscEventcalendarView,
   MbscModule,
@@ -146,6 +147,40 @@ export class AppComponent {
       title: 'New reservation',
       start,
       end,
+    };
+  }
+
+  // A night is booked when a reservation spans the midnight following the given day
+  getWeekSummary(args: MbscCalendarDayData) {
+    const events = args.events || [];
+    const day = new Date(args.startDate!);
+    let nights = 0;
+    let bookedNights = 0;
+    let checkIns = 0;
+
+    while (day <= args.endDate!) {
+      const midnight = new Date(day.getFullYear(), day.getMonth(), day.getDate() + 1);
+      const isBooked = events.some((ev) => new Date(ev.start as string) < midnight && new Date(ev.end as string) > midnight);
+      nights++;
+      bookedNights += isBooked ? 1 : 0;
+      day.setDate(day.getDate() + 1);
+    }
+
+    events.forEach((ev) => {
+      const start = new Date(ev.start as string);
+      if (start >= args.startDate! && start < day) {
+        checkIns++;
+      }
+    });
+
+    const occupancy = nights ? Math.round((bookedNights / nights) * 100) : 0;
+
+    return {
+      bookedNights,
+      checkIns,
+      level: occupancy >= 70 ? 'high' : occupancy >= 40 ? 'medium' : 'low',
+      nights,
+      occupancy,
     };
   }
 

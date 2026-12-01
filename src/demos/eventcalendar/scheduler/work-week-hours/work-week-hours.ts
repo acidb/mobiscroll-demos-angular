@@ -50,14 +50,14 @@ export class AppComponent implements OnInit {
       },
     },
     onEventCreateFailed: (args) => {
-      if (args.invalid['type'] === 'lunch') {
+      if (args.invalid && args.invalid['type'] === 'lunch') {
         this.notify.toast({
           message: "Can't create this task on " + args.invalid.title!.toLowerCase(),
         });
       }
     },
     onEventUpdateFailed: (args) => {
-      if (args.invalid['type'] === 'lunch') {
+      if (args.invalid && args.invalid['type'] === 'lunch') {
         this.notify.toast({
           message: "Can't schedule this task on " + args.invalid.title!.toLowerCase(),
         });

@@ -9,6 +9,8 @@
   [extendDefaultEvent]="handleDefaultEvent"
   [view]="myView"
   [calendarEventContentTemplate]="customLabelContent"
+  [calendarSidebarEndTemplate]="customSidebar"
+  [calendarSidebarEndHeaderTemplate]="customSidebarHeader"
   (onEventCreateFailed)="handleOverlap()"
   (onEventUpdateFailed)="handleOverlap()"
 >
@@ -16,6 +18,19 @@
     <div *ngIf="label" class="mbsc-flex mds-booking-item mbsc-align-items-center">
       <img *ngIf="label.original.icon" draggable="false" class="mds-booking-icon" [src]="label.original.icon" alt="booking icon" />
       <span> {{label.title}} </span>
+    </div>
+  </ng-template>
+  <ng-template #customSidebarHeader>
+    <div class="mds-booking-summary-header">Occupancy</div>
+  </ng-template>
+  <ng-template #customSidebar let-row>
+    <div *ngIf="getWeekSummary(row) as summary" class="mds-booking-summary">
+      <div class="mds-booking-summary-value">{{ summary.occupancy }}%</div>
+      <div class="mds-booking-summary-bar">
+        <div class="mds-booking-summary-fill" [ngClass]="'mds-booking-summary-' + summary.level" [style.width.%]="summary.occupancy"></div>
+      </div>
+      <div class="mds-booking-summary-detail">{{ summary.bookedNights }}/{{ summary.nights }} nights</div>
+      <div class="mds-booking-summary-detail">{{ summary.checkIns }} check-in{{ summary.checkIns === 1 ? '' : 's' }}</div>
     </div>
   </ng-template>
 </mbsc-eventcalendar>

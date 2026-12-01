@@ -31,7 +31,7 @@ export class AppComponent implements OnInit {
 
   myView: MbscEventcalendarView = {
     calendar: { type: 'week' },
-    agenda: { type: 'day' },
+    agenda: { type: 'day', swipe: true },
   };
 
   onEventClick(args: MbscEventClickEvent): void {

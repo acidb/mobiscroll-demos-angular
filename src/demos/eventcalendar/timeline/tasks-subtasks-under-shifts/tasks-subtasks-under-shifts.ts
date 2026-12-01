@@ -1836,7 +1836,11 @@ export class AppComponent {
       this.myInvalids = blockedOutTimes;
     },
     onEventUpdateFailed: (args: MbscEventUpdateFailedEvent) => {
-      const invalid: MyBlockedTimes = args.invalid;
+      const invalid: MyBlockedTimes | undefined = args.invalid;
+      if (!invalid) {
+        return;
+      }
+
       let msg = '';
 
       if (invalid.workOff) {

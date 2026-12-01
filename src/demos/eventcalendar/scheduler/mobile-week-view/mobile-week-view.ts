@@ -26,7 +26,7 @@ export class AppComponent implements OnInit {
   eventSettings: MbscEventcalendarOptions = {
     // drag,
     view: {
-      scheduler: { type: 'week' },
+      scheduler: { type: 'week', swipe: true },
     },
     onEventClick: (args) => {
       this.notify.toast({
