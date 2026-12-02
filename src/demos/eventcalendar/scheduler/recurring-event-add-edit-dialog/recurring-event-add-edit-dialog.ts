@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -82,9 +81,11 @@ function getWeekDayNum(date: Date): number {
   encapsulation: ViewEncapsulation.None,
   templateUrl: './recurring-event-add-edit-dialog.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
   popupEventTitle: string | undefined;
@@ -340,11 +341,13 @@ export class AppComponent implements OnInit {
         this.resetCustomValues();
         // Open the popup
         this.popup.open();
+        this.cdr.markForCheck();
       });
     },
     onEventDeleted: (args: any) => {
       setTimeout(() => {
         this.deleteEvent(args.event);
+        this.cdr.markForCheck();
       });
     },
     onEventUpdated: () => {
@@ -397,6 +400,7 @@ export class AppComponent implements OnInit {
         this.myEvents = [...this.myEvents];
       }
       this.editFromPopup = false;
+      this.cdr.markForCheck();
     },
     responsive: {
       medium: {
@@ -459,6 +463,7 @@ export class AppComponent implements OnInit {
     ],
     onClose: () => {
       this.recurringEditMode = 'current';
+      this.cdr.markForCheck();
     },
   };
   datePickerControls = ['date'];

@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   dragulaDraggable,
   MbscCalendarEvent,
@@ -29,13 +28,14 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './external-drag-drop-sortable-dragula.html',
   providers: [Notifications],
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
   standalone: true,
 })
 export class AppComponent implements OnDestroy, AfterViewInit {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   @ViewChild('demoSortableTaskList')
@@ -212,6 +212,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
           this.myDraggableTasks = this.myDraggableTasks.filter((item) => item.id !== args.event.id);
           this.mySortableTasks = this.mySortableTasks.filter((item) => item.id !== args.event.id);
           this.myDragulaTasks = this.myDragulaTasks.filter((item) => item.id !== args.event.id);
+          this.cdr.markForCheck();
         });
       }
       this.notify.toast({
@@ -229,6 +230,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
           this.myDraggableResources = this.myDraggableResources.filter((item) => item.id !== args.resource.id);
           this.mySortableResources = this.mySortableResources.filter((item) => item.id !== args.resource.id);
           this.myDragulaResources = this.myDragulaResources.filter((item) => item.id !== args.resource.id);
+          this.cdr.markForCheck();
         });
       }
       this.notify.toast({
@@ -283,6 +285,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
         const newTasks = [...this.mySortableTasks];
         newTasks.splice(a.position, 0, dragData);
         this.mySortableTasks = newTasks;
+        this.cdr.markForCheck();
       },
     });
 
@@ -305,6 +308,7 @@ export class AppComponent implements OnDestroy, AfterViewInit {
         const newTasks = [...this.myDragulaTasks];
         newTasks.splice(a.position, 0, dragData);
         this.myDragulaTasks = newTasks;
+        this.cdr.markForCheck();
       },
     });
 

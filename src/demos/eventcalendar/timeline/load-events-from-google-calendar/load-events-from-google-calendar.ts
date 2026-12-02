@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgZone, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarOptions,
@@ -21,12 +20,12 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './load-events-from-google-calendar.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
     public notify: Notifications,
-    public zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
@@ -80,9 +79,8 @@ export class AppComponent implements OnInit {
         resp.forEach((event) => {
           event.resource = event.googleCalendarId;
         });
-        this.zone.run(() => {
-          this.myEvents = resp;
-        });
+        this.myEvents = resp;
+        this.cdr.markForCheck();
       })
       .catch((error: any) => {
         this.onError(error);

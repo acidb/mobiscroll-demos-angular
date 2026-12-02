@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
@@ -21,7 +20,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './connecting-linking-events-arrows.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   view: MbscEventcalendarView = {

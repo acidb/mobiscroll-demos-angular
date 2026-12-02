@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   formatDate,
   MbscCalendarEvent,
@@ -31,10 +30,13 @@ interface MyResource extends MbscResource {
   encapsulation: ViewEncapsulation.None,
   templateUrl: './display-resource-information-on-hover.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
@@ -305,6 +307,7 @@ export class AppComponent {
       this.popup.open();
 
       this.openTimer = undefined;
+      this.cdr.markForCheck();
     }, 100);
   }
 

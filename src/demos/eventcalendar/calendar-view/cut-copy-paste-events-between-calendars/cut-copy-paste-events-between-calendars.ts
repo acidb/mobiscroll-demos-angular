@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -40,7 +40,10 @@ const disabledMenu = [
   imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('menu', { static: false })
   menu!: any;
@@ -189,6 +192,7 @@ export class AppComponent {
             }
 
             this.deletedEvents = [];
+            this.cdr.markForCheck();
           },
           text: 'Undo',
         },
@@ -268,6 +272,7 @@ export class AppComponent {
               this.notify.toast({
                 message: 'Event' + (this.selectedEvents.length === 1 ? '' : 's') + ' reverted',
               });
+              this.cdr.markForCheck();
             },
             text: 'Undo',
           },
@@ -325,6 +330,7 @@ export class AppComponent {
               this.secondEvents = eventsToUpdate;
             }
             this.deletedEvents = [];
+            this.cdr.markForCheck();
           },
           text: 'Undo',
         },
@@ -453,6 +459,7 @@ export class AppComponent {
       // Clear selection
       setTimeout(() => {
         this.selectValue = null;
+        this.cdr.markForCheck();
       });
     },
   };

@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { MbscCalendarEvent, MbscEventcalendarOptions, MbscModule, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -13,12 +12,13 @@ setOptions({
   templateUrl: './load-events-on-demand.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
@@ -40,6 +40,7 @@ export class AppComponent {
           this.notify.toast({
             message: 'New events loaded',
           });
+          this.cdr.markForCheck();
         });
     },
   };

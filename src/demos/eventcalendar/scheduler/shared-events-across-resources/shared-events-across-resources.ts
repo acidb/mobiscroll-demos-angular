@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -24,9 +23,11 @@ setOptions({
   selector: 'app-scheduler-shared-events-across-resources',
   templateUrl: './shared-events-across-resources.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
 
@@ -160,6 +161,7 @@ export class AppComponent {
       // Set anchor for the popup
       this.anchor = args.target ? args.target : args.domEvent.target;
       this.popup.open();
+      this.cdr.markForCheck();
     });
   }
 

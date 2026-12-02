@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -25,9 +24,11 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './show-task-progress-on-event.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
 
@@ -180,6 +181,7 @@ export class AppComponent {
       this.popupAnchor = args.domEvent.currentTarget;
       // Open the popup
       this.popup.open();
+      this.cdr.markForCheck();
     },
     onEventCreated: (args) => {
       setTimeout(() => {
@@ -193,6 +195,7 @@ export class AppComponent {
         this.popupAnchor = args.target;
         // Open the popup
         this.popup.open();
+        this.cdr.markForCheck();
       });
     },
   };
@@ -231,6 +234,7 @@ export class AppComponent {
         // Refresh the list, if add popup was canceled, to remove the temporary event
         this.myEvents = [...this.myEvents];
       }
+      this.cdr.markForCheck();
     },
     responsive: {
       medium: {
@@ -278,6 +282,7 @@ export class AppComponent {
       newProgress = Math.max(0, Math.min(100, newProgress));
 
       event['progress'] = newProgress;
+      this.cdr.markForCheck();
     };
 
     const handleMouseUp = () => {

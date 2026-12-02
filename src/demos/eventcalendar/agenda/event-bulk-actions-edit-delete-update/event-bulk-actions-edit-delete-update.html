@@ -20,7 +20,9 @@
         <div class="mbsc-form-group-title">Currently selected</div>
         <div class="mds-bulk-actions-event-list mbsc-padding mbsc-flex-1-1">
           <ul>
-            <li *ngFor="let event of selectedEvents;">{{event.title}}</li>
+            @for (event of selectedEvents; track event) {
+            <li>{{event.title}}</li>
+            }
           </ul>
         </div>
       </div>

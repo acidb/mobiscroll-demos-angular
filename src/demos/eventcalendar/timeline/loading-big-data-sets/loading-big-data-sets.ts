@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarView,
@@ -32,9 +31,11 @@ for (let i = 1; i <= resourceNr; i++) {
   encapsulation: ViewEncapsulation.None,
   templateUrl: './loading-big-data-sets.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   myEvents: MbscCalendarEvent[] = [];
 
   myResources = myResources;
@@ -66,6 +67,7 @@ export class AppComponent {
         });
       }
       this.myEvents = newEvents;
+      this.cdr.markForCheck();
     });
   }
 }

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
@@ -14,7 +13,7 @@ const now = new Date();
   selector: 'app-datetime-formatting-return-values',
   templateUrl: './formatting-return-values.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
   dateValue: any = now;

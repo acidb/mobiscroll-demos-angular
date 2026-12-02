@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   dayjsTimezone,
   formatDate,
@@ -37,7 +37,10 @@ setOptions({
   imports: [CommonModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
   myEvents: MbscCalendarEvent[] = [
     {
       start: dyndatetime('y,m,d,13'),
@@ -160,6 +163,7 @@ export class AppComponent {
       this.notify.toast({
         message: 'Event created',
       });
+      this.cdr.markForCheck();
     });
   }
 
@@ -173,12 +177,14 @@ export class AppComponent {
       this.notify.toast({
         message: 'Event updated',
       });
+      this.cdr.markForCheck();
     });
   }
 
   onEventDeleted(args: MbscEventDeletedEvent): void {
     setTimeout(() => {
       this.myEvents = this.myEvents.filter((item) => item.id !== args.event.id);
+      this.cdr.markForCheck();
     });
   }
 
@@ -204,6 +210,7 @@ export class AppComponent {
             message: isNew ? 'Event created' : 'Event updated',
           });
         }
+        this.cdr.markForCheck();
       },
     });
   }

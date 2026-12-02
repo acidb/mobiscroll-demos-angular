@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, NgZone, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -26,12 +25,12 @@ setOptions({
   templateUrl: './sync-events-outlook-calendar.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
     public notify: Notifications,
-    public zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   @ViewChild('popup', { static: false }) popup!: MbscPopup;
@@ -70,14 +69,14 @@ export class AppComponent implements OnInit {
         outlookCalendarSync
           .getEvents(this.calendarIds, this.startDate, this.endDate)
           .then((resp) => {
-            this.zone.run(() => {
-              this.myEvents = resp;
-              this.isLoading = false;
-            });
+            this.myEvents = resp;
+            this.isLoading = false;
+            this.cdr.markForCheck();
           })
           .catch((error) => {
             this.onError(error);
           });
+        this.cdr.markForCheck();
       }
     }, 200);
   }
@@ -103,14 +102,14 @@ export class AppComponent implements OnInit {
 
         this.isLoading = true;
         this.myCalendars = calendars;
+        this.cdr.markForCheck();
 
         return outlookCalendarSync.getEvents(this.calendarIds, this.startDate, this.endDate);
       })
       .then((resp) => {
-        this.zone.run(() => {
-          this.myEvents = resp;
-          this.isLoading = false;
-        });
+        this.myEvents = resp;
+        this.isLoading = false;
+        this.cdr.markForCheck();
       })
       .catch((error) => {
         this.onError(error);
@@ -136,10 +135,9 @@ export class AppComponent implements OnInit {
       outlookCalendarSync
         .getEvents([calendarId], this.startDate, this.endDate)
         .then((resp) => {
-          this.zone.run(() => {
-            this.myEvents = [...this.myEvents, ...resp];
-            this.isLoading = false;
-          });
+          this.myEvents = [...this.myEvents, ...resp];
+          this.isLoading = false;
+          this.cdr.markForCheck();
         })
         .catch((error) => {
           this.onError(error);
@@ -179,9 +177,11 @@ export class AppComponent implements OnInit {
       redirectUri: '<YOUR_OUTLOOK_REDIRECT_URI>',
       onSignedIn: () => {
         this.onSignedIn();
+        this.cdr.markForCheck();
       },
       onSignedOut: () => {
         this.onSignedOut();
+        this.cdr.markForCheck();
       },
     });
   }

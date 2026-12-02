@@ -11,7 +11,9 @@
   (onCellHoverOut)="handleCellHoverOut()"
 >
   <ng-template #cellTemplate let-cell>
-    <div *ngIf="hoverDate?.getTime() === cell.date.getTime()" class="mds-highlight-col-hover"></div>
+    @if (hoverDate?.getTime() === cell.date.getTime()) {
+    <div class="mds-highlight-col-hover"></div>
+    }
   </ng-template>
 
   <ng-template #sidebarTemplate let-resource>
@@ -33,9 +35,11 @@
 
 <mbsc-popup #popup [anchor]="popupAnchor" [closeOnScroll]="true" [display]="'anchored'" [touchUi]="false" [showOverlay]="false">
   <div>
-    <div class="mds-highlight-tooltip" *ngIf="hoverResource && hoverDate">
+    @if (hoverResource && hoverDate) {
+    <div class="mds-highlight-tooltip">
       <div class="mds-highlight-tooltip-name">{{ hoverResource.name }}</div>
       <div class="mds-highlight-tooltip-date">{{ formatDate('MMM DD, YYYY', hoverDate) }}</div>
     </div>
+    }
   </div>
 </mbsc-popup>

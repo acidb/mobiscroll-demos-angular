@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { MbscCalendarEvent, MbscEventcalendarOptions, MbscModule, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -17,12 +16,13 @@ const today = new Date();
   templateUrl: './disallow-past-event-creation.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
@@ -98,6 +98,7 @@ export class AppComponent implements OnInit {
         event.editable = event.start && today < event.start;
       }
       this.myEvents = events;
+      this.cdr.markForCheck();
     });
   }
 }

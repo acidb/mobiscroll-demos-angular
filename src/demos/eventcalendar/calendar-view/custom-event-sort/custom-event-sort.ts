@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscCalendarEvent, MbscEventcalendarView, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -15,7 +14,7 @@ const monday = now.getDate() - day + (day == 0 ? -6 : 1);
   selector: 'app-eventcalendar-custom-event-sort',
   templateUrl: './custom-event-sort.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myEvents: MbscCalendarEvent[] = [

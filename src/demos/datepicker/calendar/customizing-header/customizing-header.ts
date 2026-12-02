@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -14,9 +13,11 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './customizing-header.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   view = 'week';
   calendarType: any = 'week';
   changeView(): void {
@@ -29,6 +30,7 @@ export class AppComponent {
           this.calendarType = 'month';
           break;
       }
+      this.cdr.markForCheck();
     });
   }
 }

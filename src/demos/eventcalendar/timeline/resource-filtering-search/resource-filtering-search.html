@@ -29,13 +29,15 @@
 <ng-template #customResourceTemplate let-resource>
   <div>
     <div class="mds-resource-filtering-name">{{ resource.name }}</div>
-    <div *ngIf="resource.status" class="mds-resource-filtering-status">
+    @if (resource.status) {
+    <div class="mds-resource-filtering-status">
       <span
         class="mds-resource-filtering-status-dot"
         [ngStyle]="{ backgroundColor: resource.status === 'on site' ? 'green' : 'orange' }"
       ></span>
       {{ resource.status }}
     </div>
+    }
   </div>
 </ng-template>
 
@@ -53,14 +55,18 @@
 <mbsc-popup [options]="popupOptions" [anchor]="popupAnchor" [buttons]="popupButtons" #popup>
   <div class="mbsc-form-group">
     <div class="mbsc-form-group-title">Operational Status</div>
-    <div *ngFor="let filter of myFilters.slice(0, 2)">
+    @for (filter of myFilters.slice(0, 2); track filter) {
+    <div>
       <mbsc-checkbox [label]="filter.name" [checked]="tempFilters[filter.id]" (change)="handleCheckboxChange(filter.id)" />
     </div>
+    }
   </div>
   <div class="mbsc-form-group">
     <div class="mbsc-form-group-title">Job sites</div>
-    <div *ngFor="let filter of myFilters.slice(2)">
+    @for (filter of myFilters.slice(2); track filter) {
+    <div>
       <mbsc-checkbox [label]="filter.name" [checked]="tempFilters[filter.id]" (change)="handleCheckboxChange(filter.id)" />
     </div>
+    }
   </div>
 </mbsc-popup>

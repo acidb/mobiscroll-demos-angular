@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscCalendarEvent, MbscEventcalendarView, MbscModule, MbscResource, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -16,7 +15,7 @@ const day = now.getDate();
   selector: 'app-timeline-control-number-of-concurrently-shown-events',
   templateUrl: './control-number-of-concurrently-shown-events.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myEvents: MbscCalendarEvent[] = [

@@ -15,7 +15,8 @@
   (onCellClick)="handleCellClick($event)"
 >
   <ng-template #customDayTemplate let-data>
-    <div *ngIf="getDayTemplate(data) as dayData">
+    @if (getDayTemplate(data); as dayData) {
+    <div>
       <div
         class="mds-cell-template-cont"
         [ngStyle]="{'background': dayData.stressLevelColor && selectedView !== 'day' ? dayData.stressLevelColor : ''}"
@@ -28,6 +29,7 @@
         <mbsc-button class="mds-cell-template-add" icon="plus"></mbsc-button>
       </div>
     </div>
+    }
   </ng-template>
 
   <ng-template #customHeaderTemplate>

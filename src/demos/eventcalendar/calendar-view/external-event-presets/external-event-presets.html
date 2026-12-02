@@ -5,16 +5,12 @@
     </div>
     <div class="mbsc-col-sm-3">
       <div class="mbsc-form-group-title">Available tasks</div>
-      <div
-        mbsc-draggable
-        *ngFor="let task of tasks;let i = index"
-        [dragData]="tasks[i]"
-        class="external-event-task"
-        [ngStyle]="{background: task.color}"
-      >
+      @for (task of tasks; track task; let i = $index) {
+      <div mbsc-draggable [dragData]="tasks[i]" class="external-event-task" [ngStyle]="{background: task.color}">
         <div>{{task.title}}</div>
         <div>{{task.length}}</div>
       </div>
+      }
     </div>
     <mbsc-popup
       display="anchored"

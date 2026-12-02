@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgZone, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -24,12 +23,12 @@ const CALENDAR_ID = 'theacidmedia.net_8l6v679q5j2f7q8lpmcjr4mm3k@group.calendar.
   encapsulation: ViewEncapsulation.None,
   templateUrl: './load-events-from-google-calendar.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
     public notify: Notifications,
-    public zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
@@ -65,10 +64,9 @@ export class AppComponent implements OnInit {
     googleCalendarSync
       .getEvents(CALENDAR_ID, this.firstDay, this.lastDay)
       .then((resp: any) => {
-        this.zone.run(() => {
-          this.myEvents = resp;
-          this.isLoading = false;
-        });
+        this.myEvents = resp;
+        this.isLoading = false;
+        this.cdr.markForCheck();
       })
       .catch((error: any) => {
         this.onError(error);
@@ -116,6 +114,7 @@ export class AppComponent implements OnInit {
           };
           break;
       }
+      this.cdr.markForCheck();
     });
   }
 }

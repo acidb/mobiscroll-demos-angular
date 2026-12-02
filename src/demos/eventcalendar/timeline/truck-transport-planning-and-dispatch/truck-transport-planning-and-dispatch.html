@@ -37,29 +37,29 @@
       <div class="mbsc-row mds-dispatch-full-height">
         <div class="mbsc-col-sm-3 mds-dispatch-full-height mds-dispatch-wrapper">
           <div class="mbsc-flex-col mbsc-flex-1-0 mbsc-padding">
-            <ng-container *ngIf="visibleJobs.length === 0">
-              <p class="mbsc-font mbsc-margin mbsc-medium mbsc-italic mbsc-txt-muted mds-dispatch-jobs-empty">No jobs for this period.</p>
-            </ng-container>
-            <ng-container *ngFor="let item of jobListItems">
-              <div *ngIf="item.type === 'header'" class="mds-dispatch-job-day-header">{{ item.label }}</div>
-              <div *ngIf="item.type === 'job'" mbsc-draggable [dragData]="item.job" class="mds-dispatch-jobs mbsc-flex">
-                <div class="mds-dispatch-job-route">
-                  <div class="mds-dispatch-job-stop mbsc-flex">
-                    <span class="mds-dispatch-job-dot mds-dispatch-job-dot-origin"></span>
-                    <span class="mds-dispatch-job-addr">{{ item.job.from }}</span>
-                  </div>
-                  <div class="mds-dispatch-job-connector"></div>
-                  <div class="mds-dispatch-job-stop mbsc-flex">
-                    <span class="mds-dispatch-job-dot mds-dispatch-job-dot-dest"></span>
-                    <span class="mds-dispatch-job-addr">{{ item.job.to }}</span>
-                  </div>
+            @if (visibleJobs.length === 0) {
+            <p class="mbsc-font mbsc-margin mbsc-medium mbsc-italic mbsc-txt-muted mds-dispatch-jobs-empty">No jobs for this period.</p>
+            } @for (item of jobListItems; track item) { @if (item.type === 'header') {
+            <div class="mds-dispatch-job-day-header">{{ item.label }}</div>
+            } @if (item.type === 'job') {
+            <div mbsc-draggable [dragData]="item.job" class="mds-dispatch-jobs mbsc-flex">
+              <div class="mds-dispatch-job-route">
+                <div class="mds-dispatch-job-stop mbsc-flex">
+                  <span class="mds-dispatch-job-dot mds-dispatch-job-dot-origin"></span>
+                  <span class="mds-dispatch-job-addr">{{ item.job.from }}</span>
                 </div>
-                <div class="mds-dispatch-job-meta mbsc-flex-col mbsc-flex-none">
-                  <span class="mds-dispatch-job-time">{{ formatTime(item.job.pickup[0]) }} – {{ formatTime(item.job.drop[1]) }}</span>
-                  <span class="mds-dispatch-job-size">{{ item.job.size }} t</span>
+                <div class="mds-dispatch-job-connector"></div>
+                <div class="mds-dispatch-job-stop mbsc-flex">
+                  <span class="mds-dispatch-job-dot mds-dispatch-job-dot-dest"></span>
+                  <span class="mds-dispatch-job-addr">{{ item.job.to }}</span>
                 </div>
               </div>
-            </ng-container>
+              <div class="mds-dispatch-job-meta mbsc-flex-col mbsc-flex-none">
+                <span class="mds-dispatch-job-time">{{ formatTime(item.job.pickup[0]) }} – {{ formatTime(item.job.drop[1]) }}</span>
+                <span class="mds-dispatch-job-size">{{ item.job.size }} t</span>
+              </div>
+            </div>
+            } }
           </div>
         </div>
         <div class="mbsc-col-sm-9 mds-dispatch-column mds-dispatch-full-height">
@@ -116,13 +116,16 @@
   <ng-template #resourceTemplate let-resource>
     <div>
       <div class="mds-dispatch-name">
-        {{ resource.name }}
-        <span *ngIf="resource.name && resource.plate" class="mds-dispatch-plate">{{ resource.plate }}</span>
+        {{ resource.name }} @if (resource.name && resource.plate) {
+        <span class="mds-dispatch-plate">{{ resource.plate }}</span>
+        }
       </div>
-      <div *ngIf="!resource.isParent && resource.name" class="mds-dispatch-status">
+      @if (!resource.isParent && resource.name) {
+      <div class="mds-dispatch-status">
         <span class="mds-dispatch-status-dot" [style.backgroundColor]="getMaintenanceColor(resource)"></span>
         {{ getMaintenanceLabel(resource) }}
       </div>
+      }
     </div>
   </ng-template>
 
@@ -138,15 +141,14 @@
   </ng-template>
 
   <ng-template #eventContentTemplate let-data>
-    <ng-container *ngIf="data.original.status === 'actual'; else plannedEvent">
-      <span *ngIf="data.original.title === 'In progress'" class="mds-dispatch-actual-label">In progress</span>
-    </ng-container>
-    <ng-template #plannedEvent>
-      <div class="mds-dispatch-event-content-wrapper mbsc-flex">
-        <span class="mds-dispatch-event-route mbsc-flex-1-1">{{ data.original.from }} → {{ data.original.to }}</span>
-        <span class="mds-dispatch-event-planned-badge"><span class="mds-dispatch-event-planned-badge-text">Planned</span></span>
-      </div>
-    </ng-template>
+    @if (data.original.status === 'actual') { @if (data.original.title === 'In progress') {
+    <span class="mds-dispatch-actual-label">In progress</span>
+    } } @else {
+    <div class="mds-dispatch-event-content-wrapper mbsc-flex">
+      <span class="mds-dispatch-event-route mbsc-flex-1-1">{{ data.original.from }} → {{ data.original.to }}</span>
+      <span class="mds-dispatch-event-planned-badge"><span class="mds-dispatch-event-planned-badge-text">Planned</span></span>
+    </div>
+    }
   </ng-template>
 
   <mbsc-popup
@@ -162,9 +164,11 @@
   >
     <div class="mbsc-form-group">
       <div class="mbsc-form-group-title">Capacity</div>
-      <div *ngFor="let res of myResources">
+      @for (res of myResources; track res) {
+      <div>
         <mbsc-checkbox [label]="res.name" [(ngModel)]="tempFilters[res.id]"></mbsc-checkbox>
       </div>
+      }
     </div>
     <div class="mbsc-form-group">
       <div class="mbsc-form-group-title">Operational Status</div>

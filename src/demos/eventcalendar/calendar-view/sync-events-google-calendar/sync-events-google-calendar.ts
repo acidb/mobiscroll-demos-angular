@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, NgZone, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscCalendarEvent, MbscEventcalendarOptions, MbscModule, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { googleCalendarSync } from '@mobiscroll/calendar-integration';
@@ -21,7 +21,7 @@ setOptions({
 export class AppComponent implements OnInit {
   constructor(
     public notify: Notifications,
-    public zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
@@ -55,14 +55,14 @@ export class AppComponent implements OnInit {
           googleCalendarSync
             .getEvents(this.calendarIds, this.startDate, this.endDate)
             .then((resp: any) => {
-              this.zone.run(() => {
-                this.myEvents = resp;
-                this.isLoading = false;
-              });
+              this.myEvents = resp;
+              this.isLoading = false;
+              this.cdr.markForCheck();
             })
             .catch((error: any) => {
               this.onError(error);
             });
+          this.cdr.markForCheck();
         }
       }, 200);
     },
@@ -72,19 +72,17 @@ export class AppComponent implements OnInit {
         googleCalendarSync
           .addEvent(this.primaryCalendarId, event)
           .then((resp: any) => {
-            this.zone.run(() => {
-              resp.color = event.color;
-              this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), resp];
-            });
+            resp.color = event.color;
+            this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), resp];
+            this.cdr.markForCheck();
             this.notify.toast({
               message: 'Event created in "' + this.calendarData[this.primaryCalendarId].name + '" calendar',
             });
           })
           .catch((error: any) => {
-            this.zone.run(() => {
-              this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
-              this.onError(error);
-            });
+            this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
+            this.onError(error);
+            this.cdr.markForCheck();
           });
       }
     },
@@ -108,12 +106,12 @@ export class AppComponent implements OnInit {
                   });
                 })
                 .catch(() => {
-                  this.zone.run(() => {
-                    this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
-                  });
+                  this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
+                  this.cdr.markForCheck();
                 });
             } else {
               this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
+              this.cdr.markForCheck();
             }
           });
       }
@@ -133,9 +131,8 @@ export class AppComponent implements OnInit {
               googleCalendarSync
                 .deleteEvent(calendarId, event)
                 .then(() => {
-                  this.zone.run(() => {
-                    this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
-                  });
+                  this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
+                  this.cdr.markForCheck();
                   this.notify.toast({
                     message: 'Event deleted from "' + this.calendarData[calendarId].name + '" calendar',
                   });
@@ -174,19 +171,20 @@ export class AppComponent implements OnInit {
             googleCalendarSync
               .getEvents([this.primaryCalendarId], this.startDate, this.endDate)
               .then((resp: any) => {
-                this.zone.run(() => {
-                  this.myEvents = resp;
-                  this.calendarData[this.primaryCalendarId].checked = true;
-                  this.isLoading = false;
-                });
+                this.myEvents = resp;
+                this.calendarData[this.primaryCalendarId].checked = true;
+                this.isLoading = false;
+                this.cdr.markForCheck();
               })
               .catch((error: any) => {
                 this.onError(error);
               });
+            this.cdr.markForCheck();
           })
           .catch((error: any) => {
             this.onError(error);
           });
+        this.cdr.markForCheck();
       },
       onSignedOut: () => {
         this.isLoggedIn = false;
@@ -194,6 +192,7 @@ export class AppComponent implements OnInit {
         this.calendarIds = [];
         this.calendarData = {};
         this.myEvents = [];
+        this.cdr.markForCheck();
       },
     });
   }
@@ -227,10 +226,9 @@ export class AppComponent implements OnInit {
     googleCalendarSync
       .getEvents(this.calendarIds, this.startDate, this.endDate)
       .then((resp: any) => {
-        this.zone.run(() => {
-          this.myEvents = resp;
-          this.isLoading = false;
-        });
+        this.myEvents = resp;
+        this.isLoading = false;
+        this.cdr.markForCheck();
       })
       .catch((error: any) => {
         this.onError(error);

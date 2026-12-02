@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarColor,
   MbscCalendarEvent,
@@ -57,10 +56,13 @@ const swColors: MbscCalendarColor[] = [
   templateUrl: './dynamically-color-and-invalidate.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   myResources: MbscResource[] = [
     {
@@ -198,10 +200,12 @@ export class AppComponent {
           this.myColors = swColors;
         }
       }
+      this.cdr.markForCheck();
     },
     onEventDragEnd: () => {
       this.myInvalids = [];
       this.myColors = [];
+      this.cdr.markForCheck();
     },
     onEventCreated: () => {
       this.notify.toast({

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -29,7 +28,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './multiple-timezone-support.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
   myEvents: MbscCalendarEvent[] = [

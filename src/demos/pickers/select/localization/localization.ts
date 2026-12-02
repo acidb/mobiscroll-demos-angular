@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { localeEs, MbscModule, setOptions } from '@mobiscroll/angular';
 
@@ -10,7 +9,7 @@ setOptions({
   selector: 'app-select-localization',
   templateUrl: './localization.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myData = [

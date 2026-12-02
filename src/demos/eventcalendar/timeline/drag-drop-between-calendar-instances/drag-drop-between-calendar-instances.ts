@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
   MbscCalendarEvent,
@@ -20,7 +19,7 @@ setOptions({
   templateUrl: './drag-drop-between-calendar-instances.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(private notify: Notifications) {}

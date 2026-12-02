@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { MbscEventcalendarOptions, MbscModule, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -15,12 +14,13 @@ setOptions({
   templateUrl: './work-week-hours.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   events: any;
@@ -68,6 +68,7 @@ export class AppComponent implements OnInit {
   ngOnInit() {
     this.http.jsonp('https://trial.mobiscroll.com//workday-events/?vers=5', 'callback').subscribe((resp: any) => {
       this.events = resp;
+      this.cdr.markForCheck();
     });
   }
 }

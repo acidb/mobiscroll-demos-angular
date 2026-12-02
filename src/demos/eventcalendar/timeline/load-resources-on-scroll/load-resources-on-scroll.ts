@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import {
   formatDate,
   MbscCalendarEvent,
@@ -22,12 +21,13 @@ setOptions({
   templateUrl: './load-resources-on-scroll.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(
     private http: HttpClient,
     public notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
@@ -96,6 +96,7 @@ export class AppComponent {
           }
 
           this.myEvents = data.events;
+          this.cdr.markForCheck();
         });
     },
   };

@@ -7,8 +7,10 @@
   [controls]="['datetime']"
 ></mbsc-datepicker>
 <div class="mbsc-padding">
-  <p *ngIf="mySelected">
+  @if (mySelected) {
+  <p>
     Selected date is returned in Data Timezone<br />
     <code>{{mySelected}}</code>
   </p>
+  }
 </div>

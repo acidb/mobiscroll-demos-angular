@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, HostListener, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, HostListener, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { NavigationEnd, NavigationStart, Router, RouterLink, RouterOutlet } from '@angular/router';
 import {
@@ -49,7 +48,7 @@ import { demoTitleMap } from './demos';
 
 @Component({
   selector: 'app-root',
-  imports: [CommonModule, FormsModule, MbscModule, RouterLink, RouterOutlet],
+  imports: [FormsModule, MbscModule, RouterLink, RouterOutlet],
   providers: [Notifications],
   templateUrl: './app.component.html',
   standalone: true,
@@ -59,10 +58,11 @@ export class AppComponent implements AfterViewInit {
   @ViewChild('appFooter') appFooterRef!: ElementRef;
   @ViewChild('appPath') appPathRef!: ElementRef;
 
-  constructor(router: Router) {
+  constructor(router: Router, cdr: ChangeDetectorRef) {
     router.events.subscribe((event) => {
       if (event instanceof NavigationStart) {
         this.path = event.url;
+        cdr.markForCheck();
       }
       if (event instanceof NavigationEnd) {
         setTimeout(() => this.updatePath());

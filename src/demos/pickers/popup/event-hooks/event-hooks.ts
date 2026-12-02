@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MbscModule, MbscPopup, MbscPopupOptions, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -12,7 +11,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './event-hooks.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   @ViewChild('popup', { static: false }) popup!: MbscPopup;

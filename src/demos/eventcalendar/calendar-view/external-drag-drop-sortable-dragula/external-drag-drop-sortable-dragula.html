@@ -7,41 +7,31 @@
       <div class="mbsc-txt-muted mds-third-party-title">Mobiscroll draggable</div>
       <div class="mds-drag-drop-sort-container">
         <mbsc-dropcontainer (onItemDrop)="onItemDrop($event)">
-          <div
-            mbsc-draggable
-            *ngFor="let task of myDraggableTasks; "
-            [dragData]="task "
-            class="mds-drag-drop-sort-task"
-            [ngStyle]="{background: task.color}"
-          >
+          @for (task of myDraggableTasks; track task) {
+          <div mbsc-draggable [dragData]="task " class="mds-drag-drop-sort-task" [ngStyle]="{background: task.color}">
             <div>{{task.title}}</div>
             <div>{{getHours(task)}}</div>
           </div>
+          }
         </mbsc-dropcontainer>
       </div>
       <div class="mbsc-txt-muted mds-third-party-title">SortableJS list (externally sortable)</div>
       <div class="mds-drag-drop-sort-container" #demoSortableList>
-        <div
-          *ngFor="let task of mySortableTasks"
-          class="mds-drag-drop-sort-task"
-          [style.background]="task.color"
-          [attr.data-drag-data]="getDragData(task)"
-        >
+        @for (task of mySortableTasks; track task) {
+        <div class="mds-drag-drop-sort-task" [style.background]="task.color" [attr.data-drag-data]="getDragData(task)">
           <div>{{task.title}}</div>
           <div>{{getHours(task)}}</div>
         </div>
+        }
       </div>
       <div class="mbsc-txt-muted mds-third-party-title">Dragula list (externally sortable)</div>
       <div class="mds-drag-drop-sort-container" #demoDragulaList>
-        <div
-          *ngFor="let task of myDragulaTasks"
-          class="mds-drag-drop-sort-task"
-          [style.background]="task.color"
-          [attr.data-drag-data]="getDragData(task)"
-        >
+        @for (task of myDragulaTasks; track task) {
+        <div class="mds-drag-drop-sort-task" [style.background]="task.color" [attr.data-drag-data]="getDragData(task)">
           <div>{{task.title}}</div>
           <div>{{getHours(task)}}</div>
         </div>
+        }
       </div>
     </div>
   </div>

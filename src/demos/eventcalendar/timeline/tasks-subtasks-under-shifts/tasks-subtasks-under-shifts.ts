@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendar,
@@ -62,10 +61,13 @@ const blockedOutTimes: MyBlockedTimes[] = [
   templateUrl: './tasks-subtasks-under-shifts.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
   @ViewChild('timeline', { static: false })
   timelineInst!: MbscEventcalendar;
 
@@ -1696,6 +1698,7 @@ export class AppComponent {
       } else {
         this.myEvents = [...this.myEvents, event];
       }
+      this.cdr.markForCheck();
     },
     onEventUpdated: (args: MbscEventUpdateEvent) => {
       const inst = args.inst!;
@@ -1765,6 +1768,7 @@ export class AppComponent {
           });
         }
       }
+      this.cdr.markForCheck();
     },
     onEventDeleted: (args: MbscEventDeletedEvent) => {
       let newEventList = [...this.myEvents];
@@ -1784,6 +1788,7 @@ export class AppComponent {
         shift.tasks = shift.tasks && shift.tasks.filter((t: number | string) => t !== event.id);
       }
       this.myEvents = newEventList;
+      this.cdr.markForCheck();
     },
     onEventDragStart: (args: MbscEventDragEvent) => {
       const inst = args.inst!;
@@ -1831,9 +1836,11 @@ export class AppComponent {
 
         this.myInvalids = [...blockedOutTimes, ...tempInvalid];
       }
+      this.cdr.markForCheck();
     },
     onEventDragEnd: () => {
       this.myInvalids = blockedOutTimes;
+      this.cdr.markForCheck();
     },
     onEventUpdateFailed: (args: MbscEventUpdateFailedEvent) => {
       const invalid: MyBlockedTimes | undefined = args.invalid;

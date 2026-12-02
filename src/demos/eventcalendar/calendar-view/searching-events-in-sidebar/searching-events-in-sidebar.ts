@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   formatDate,
   MbscCalendarEvent,
@@ -23,10 +22,13 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './searching-events-in-sidebar.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('calendar', { static: false })
   calendar!: MbscEventcalendar;
@@ -50,9 +52,11 @@ export class AppComponent {
           .subscribe((resp: MbscCalendarEvent[]) => {
             this.listEvents = resp;
             this.displayResults = true;
+            this.cdr.markForCheck();
           });
       } else {
         this.displayResults = false;
+        this.cdr.markForCheck();
       }
     }, 200);
   }
@@ -66,6 +70,7 @@ export class AppComponent {
         .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/searchevents/?start=' + start + '&end=' + end, 'callback')
         .subscribe((resp) => {
           this.calEvents = resp;
+          this.cdr.markForCheck();
         });
     });
   }

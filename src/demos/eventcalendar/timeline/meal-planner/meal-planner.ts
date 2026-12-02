@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -31,6 +31,7 @@ export class AppComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
@@ -111,6 +112,7 @@ export class AppComponent implements OnInit {
         // Refresh the list, if add popup was canceled, to remove the temporary event
         this.myMeals = [...this.myMeals];
       }
+      this.cdr.markForCheck();
     },
     responsive: {
       medium: {
@@ -151,6 +153,7 @@ export class AppComponent implements OnInit {
       this.type = +event.resource;
       // Open the popup
       this.popup.open();
+      this.cdr.markForCheck();
     },
     onEventCreated: (args: any) => {
       const event = args.event;
@@ -166,11 +169,13 @@ export class AppComponent implements OnInit {
         this.type = +event.resource;
         // Open the popup
         this.popup.open();
+        this.cdr.markForCheck();
       });
     },
     onEventDeleted: (args) => {
       setTimeout(() => {
         this.deleteMeal(args.event);
+        this.cdr.markForCheck();
       });
     },
   };
@@ -178,6 +183,7 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/meal-planner/', 'callback').subscribe((resp) => {
       this.myMeals = resp;
+      this.cdr.markForCheck();
     });
   }
   loadPopupForm(event: any): void {
@@ -207,6 +213,7 @@ export class AppComponent implements OnInit {
       button: {
         action: () => {
           this.myMeals = [...this.myMeals, event];
+          this.cdr.markForCheck();
         },
         text: 'Undo',
       },

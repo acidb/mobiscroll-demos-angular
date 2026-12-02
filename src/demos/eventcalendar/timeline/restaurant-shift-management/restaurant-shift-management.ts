@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { formatDate, MbscEventcalendarOptions, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
@@ -46,6 +46,8 @@ const defaultSlots = [
   imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   resources = [
     {
       id: 1,
@@ -1914,6 +1916,7 @@ export class AppComponent {
       } else {
         setTimeout(() => {
           this.shifts = [...this.shifts, args.event];
+          this.cdr.markForCheck();
         });
         return true;
       }
@@ -1921,6 +1924,7 @@ export class AppComponent {
     onEventDeleted: (args: any) => {
       setTimeout(() => {
         this.shifts = this.shifts.filter((s: any) => s.id !== args.event.id);
+        this.cdr.markForCheck();
       });
     },
     onEventUpdate: (args: any, inst: any) => {

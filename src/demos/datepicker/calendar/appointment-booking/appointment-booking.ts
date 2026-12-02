@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import { MbscDatepickerOptions, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
 
@@ -18,10 +17,13 @@ const maxDate = dyndatetime('y,m+6,d');
   encapsulation: ViewEncapsulation.None,
   templateUrl: './appointment-booking.html',
   standalone: true,
-  imports: [MbscModule, CommonModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   multiple = [dyndatetime('y,m,11'), dyndatetime('y,m,16'), dyndatetime('y,m,17')];
 
@@ -42,6 +44,7 @@ export class AppComponent {
       this.getPrices(args.firstDay, (bookings: any) => {
         this.singleLabels = bookings.labels;
         this.singleInvalid = bookings.invalid;
+        this.cdr.markForCheck();
       });
     },
   };
@@ -58,6 +61,7 @@ export class AppComponent {
       this.getDatetimes(args.firstDay, (bookings: any) => {
         this.datetimeLabels = bookings.labels;
         this.datetimeInvalid = bookings.invalid;
+        this.cdr.markForCheck();
       });
     },
   };
@@ -73,6 +77,7 @@ export class AppComponent {
       this.getBookings(args.firstDay, (bookings: any) => {
         this.multipleLabels = bookings.labels;
         this.multipleInvalid = bookings.invalid;
+        this.cdr.markForCheck();
       });
     },
   };

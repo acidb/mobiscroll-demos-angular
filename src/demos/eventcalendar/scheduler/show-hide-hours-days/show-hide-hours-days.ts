@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MbscEventcalendarOptions, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -12,10 +11,13 @@ setOptions({
   selector: 'app-scheduler-show-hide-hours-days',
   templateUrl: './show-hide-hours-days.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   events: any;
 
@@ -37,6 +39,7 @@ export class AppComponent implements OnInit {
   ngOnInit() {
     this.http.jsonp('https://trial.mobiscroll.com//workday-events/?vers=5', 'callback').subscribe((resp: any) => {
       this.events = resp;
+      this.cdr.markForCheck();
     });
   }
 }

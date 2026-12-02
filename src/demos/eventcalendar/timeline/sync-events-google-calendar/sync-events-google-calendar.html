@@ -30,8 +30,11 @@
       </div>
 
       <div class="md-google-calendar-buttons">
-        <mbsc-button (click)="logIn()" *ngIf="!isLoggedIn" class="md-sync-events-google-button">Sync my google calendars </mbsc-button>
-        <mbsc-button #calButton (click)="openPopup()" *ngIf="isLoggedIn" class="md-sync-events-google-button">My Calendars </mbsc-button>
+        @if (!isLoggedIn) {
+        <mbsc-button (click)="logIn()" class="md-sync-events-google-button">Sync my google calendars </mbsc-button>
+        } @if (isLoggedIn) {
+        <mbsc-button #calButton (click)="openPopup()" class="md-sync-events-google-button">My Calendars </mbsc-button>
+        }
         <mbsc-button (click)="navigate()">Today</mbsc-button>
         <mbsc-calendar-prev></mbsc-calendar-prev>
         <mbsc-calendar-next></mbsc-calendar-next>
@@ -51,13 +54,13 @@
 
     <div class="mbsc-form-group-inset md-sync-events-google-inset">
       <div class="mbsc-form-group-title">My calendars</div>
-      <ng-container *ngFor="let cal of myCalendars;">
-        <mbsc-switch
-          label="{{cal.summary}}"
-          [(ngModel)]="calendarData[cal.id].checked"
-          (change)="toggleCalendars($event, cal.id)"
-        ></mbsc-switch>
-      </ng-container>
+      @for (cal of myCalendars; track cal) {
+      <mbsc-switch
+        label="{{cal.summary}}"
+        [(ngModel)]="calendarData[cal.id].checked"
+        (change)="toggleCalendars($event, cal.id)"
+      ></mbsc-switch>
+      }
     </div>
     <div class="mbsc-form-group-inset">
       <mbsc-button class="md-sync-events-google-button mbsc-button-block" (click)="logOut()">Log out of my account </mbsc-button>

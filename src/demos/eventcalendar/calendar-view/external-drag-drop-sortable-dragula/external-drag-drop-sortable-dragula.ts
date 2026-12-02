@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   dragulaDraggable,
   MbscCalendarEvent,
@@ -35,6 +35,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   @ViewChild('demoSortableList')
@@ -152,6 +153,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
           this.myDraggableTasks = this.myDraggableTasks.filter((item) => item.id !== args.event.id);
           this.mySortableTasks = this.mySortableTasks.filter((item) => item.id !== args.event.id);
           this.myDragulaTasks = this.myDragulaTasks.filter((item) => item.id !== args.event.id);
+          this.cdr.markForCheck();
         });
       }
       this.notify.toast({
@@ -187,6 +189,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
   ngOnInit(): void {
     this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/drag-drop-events/', 'callback').subscribe((resp) => {
       this.myEvents = resp;
+      this.cdr.markForCheck();
     });
   }
 
@@ -204,6 +207,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         const newTasks = [...this.mySortableTasks];
         newTasks.splice(a.position, 0, dragData);
         this.mySortableTasks = newTasks;
+        this.cdr.markForCheck();
       },
     });
 
@@ -216,6 +220,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         const newTasks = [...this.myDragulaTasks];
         newTasks.splice(a.position, 0, dragData);
         this.myDragulaTasks = newTasks;
+        this.cdr.markForCheck();
       },
     });
   }

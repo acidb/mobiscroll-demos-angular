@@ -36,28 +36,29 @@
   <div class="mbsc-form-group">
     <div class="mbsc-grid mbsc-no-padding">
       <div class="mbsc-row">
-        <ng-container *ngFor="let resources of myResources;">
-          <ng-container *ngFor="let res of resources.children;">
-            <div class="mbsc-col-sm-4">
-              <ng-container>
-                <div class="mbsc-form-group-title">{{res.name}}</div>
-                <mbsc-checkbox
-                  *ngFor="let r of res.children;"
-                  label="{{r.name}}"
-                  [(ngModel)]="r['checked']"
-                  theme="material"
-                  class="md-work-order-checkbox-label"
-                ></mbsc-checkbox>
-              </ng-container>
-            </div>
+        @for (resources of myResources; track resources) { @for (res of resources.children; track res) {
+        <div class="mbsc-col-sm-4">
+          <ng-container>
+            <div class="mbsc-form-group-title">{{res.name}}</div>
+            @for (r of res.children; track r) {
+            <mbsc-checkbox
+              label="{{r.name}}"
+              [(ngModel)]="r['checked']"
+              theme="material"
+              class="md-work-order-checkbox-label"
+            ></mbsc-checkbox>
+            }
           </ng-container>
-        </ng-container>
+        </div>
+        } }
       </div>
     </div>
   </div>
   <div class="mbsc-form-group">
-    <div *ngIf="isEdit" class="mbsc-button-group">
+    @if (isEdit) {
+    <div class="mbsc-button-group">
       <mbsc-button class="mbsc-button-block" color="danger" variant="outline" (click)="onDeleteClick()">Delete work order</mbsc-button>
     </div>
+    }
   </div>
 </mbsc-popup>

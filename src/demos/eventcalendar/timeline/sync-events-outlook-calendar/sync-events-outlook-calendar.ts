@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, NgZone, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -30,7 +30,7 @@ setOptions({
 export class AppComponent implements OnInit {
   constructor(
     public notify: Notifications,
-    public zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   @ViewChild('popup', { static: false }) popup!: MbscPopup;
@@ -71,17 +71,17 @@ export class AppComponent implements OnInit {
           outlookCalendarSync
             .getEvents(this.calendarIds, this.startDate, this.endDate)
             .then((resp: any) => {
-              this.zone.run(() => {
-                this.myEvents = resp;
-                resp.forEach((event: any) => {
-                  event.resource = event.outlookCalendarId;
-                });
-                this.isLoading = false;
+              this.myEvents = resp;
+              resp.forEach((event: any) => {
+                event.resource = event.outlookCalendarId;
               });
+              this.isLoading = false;
+              this.cdr.markForCheck();
             })
             .catch((error: any) => {
               this.onError(error);
             });
+          this.cdr.markForCheck();
         }
       }, 200);
     },
@@ -97,19 +97,17 @@ export class AppComponent implements OnInit {
           outlookCalendarSync
             .addEvent(calendarId, event)
             .then((resp: any) => {
-              this.zone.run(() => {
-                resp.resource = event.resource;
-                this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), resp];
-              });
+              resp.resource = event.resource;
+              this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), resp];
               this.notify.toast({
                 message: 'Event created in "' + this.calendarData[calendarId].name + '" calendar',
               });
+              this.cdr.markForCheck();
             })
             .catch((error: any) => {
-              this.zone.run(() => {
-                this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
-                this.onError(error);
-              });
+              this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
+              this.onError(error);
+              this.cdr.markForCheck();
             });
         }
       }
@@ -134,12 +132,12 @@ export class AppComponent implements OnInit {
                   });
                 })
                 .catch(() => {
-                  this.zone.run(() => {
-                    this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
-                  });
+                  this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
+                  this.cdr.markForCheck();
                 });
             } else {
               this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
+              this.cdr.markForCheck();
             }
           });
       }
@@ -159,12 +157,11 @@ export class AppComponent implements OnInit {
               outlookCalendarSync
                 .deleteEvent(calendarId, event)
                 .then(() => {
-                  this.zone.run(() => {
-                    this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
-                  });
+                  this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
                   this.notify.toast({
                     message: 'Event deleted from "' + this.calendarData[calendarId].name + '" calendar',
                   });
+                  this.cdr.markForCheck();
                 })
                 .catch((error: any) => {
                   this.onError(error);
@@ -220,21 +217,22 @@ export class AppComponent implements OnInit {
             outlookCalendarSync
               .getEvents(this.calendarIds, this.startDate, this.endDate)
               .then((resp: any) => {
-                this.zone.run(() => {
-                  resp.forEach((event: any) => {
-                    event.resource = event.outlookCalendarId;
-                  });
-                  this.myEvents = resp;
-                  this.isLoading = false;
+                resp.forEach((event: any) => {
+                  event.resource = event.outlookCalendarId;
                 });
+                this.myEvents = resp;
+                this.isLoading = false;
+                this.cdr.markForCheck();
               })
               .catch((error: any) => {
                 this.onError(error);
               });
+            this.cdr.markForCheck();
           })
           .catch((error: any) => {
             this.onError(error);
           });
+        this.cdr.markForCheck();
       },
       onSignedOut: () => {
         this.isLoggedIn = false;
@@ -246,6 +244,7 @@ export class AppComponent implements OnInit {
         this.myResources = [];
         this.myInvalids = [];
         this.readonlyCals = [];
+        this.cdr.markForCheck();
       },
     });
   }
@@ -270,15 +269,14 @@ export class AppComponent implements OnInit {
       outlookCalendarSync
         .getEvents([calendarId], this.startDate, this.endDate)
         .then((resp: any) => {
-          this.zone.run(() => {
-            const newResource = this.calendarData[calendarId];
-            this.myResources = [...this.myResources, { id: calendarId, name: newResource.name, color: newResource.color }];
-            resp.forEach((event: any) => {
-              event.resource = event.outlookCalendarId;
-            });
-            this.myEvents = [...this.myEvents, ...resp];
-            this.isLoading = false;
+          const newResource = this.calendarData[calendarId];
+          this.myResources = [...this.myResources, { id: calendarId, name: newResource.name, color: newResource.color }];
+          resp.forEach((event: any) => {
+            event.resource = event.outlookCalendarId;
           });
+          this.myEvents = [...this.myEvents, ...resp];
+          this.isLoading = false;
+          this.cdr.markForCheck();
         })
         .catch((error: any) => {
           this.onError(error);

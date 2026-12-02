@@ -1,15 +1,15 @@
 <mbsc-eventcalendar [cellTemplate]="cellTemplate" class="mds-schedule-cell-template" [data]="myEvents" [view]="myView">
   <ng-template #cellTemplate let-cell>
-    <ng-container *ngIf="getIcons(cell) as icons">
-      <div *ngIf="icons.length" class="mds-schedule-cell-icons-background">
-        <div class="mds-schedule-cell-icons">
-          <ng-container *ngFor="let icon of icons;">
-            <div class="mds-schedule-cell-icon" [title]="icon.title" [attr.aria-label]="icon.title">
-              <div class="mbsc-font-icon" [ngClass]="'mbsc-icon-' + icon.icon"></div>
-            </div>
-          </ng-container>
+    @if (getIcons(cell); as icons) { @if (icons.length) {
+    <div class="mds-schedule-cell-icons-background">
+      <div class="mds-schedule-cell-icons">
+        @for (icon of icons; track icon) {
+        <div class="mds-schedule-cell-icon" [title]="icon.title" [attr.aria-label]="icon.title">
+          <div class="mbsc-font-icon" [ngClass]="'mbsc-icon-' + icon.icon"></div>
         </div>
+        }
       </div>
-    </ng-container>
+    </div>
+    } }
   </ng-template>
 </mbsc-eventcalendar>

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { MbscModule, MbscPopup, MbscPopupOptions, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -13,7 +12,7 @@ setOptions({
   templateUrl: './button-configuration.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(private notify: Notifications) {}

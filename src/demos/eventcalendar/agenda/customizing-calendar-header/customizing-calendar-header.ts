@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscCalendarEvent, MbscDateType, MbscEventcalendarView, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -15,10 +14,13 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './customizing-calendar-header.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   currentDate: MbscDateType = new Date();
   currentView = 'agenda';
@@ -35,6 +37,7 @@ export class AppComponent implements OnInit {
           this.myView = { agenda: { type: 'month' } };
           break;
       }
+      this.cdr.markForCheck();
     });
   }
 
@@ -51,6 +54,7 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/events/?vers=5', 'callback').subscribe((resp) => {
       this.myEvents = resp;
+      this.cdr.markForCheck();
     });
   }
 }

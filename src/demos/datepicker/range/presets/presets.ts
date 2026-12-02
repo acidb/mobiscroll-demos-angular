@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscModule, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
@@ -23,7 +22,7 @@ const endMonth = new Date(curr.getFullYear(), curr.getMonth(), 0);
   templateUrl: './presets.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
   constructor(private notify: Notifications) {}

@@ -1,9 +1,11 @@
 <mbsc-eventcalendar [calendarEventTemplate]="labelTemplate" [data]="myEvents" [options]="eventSettings"></mbsc-eventcalendar>
 
 <ng-template #labelTemplate let-data>
-  <div *ngIf="data.isMultiDay" [ngStyle]="{background: data.original.color, color: '#000'}" class="multi-day-event">
-    {{data.original.title}}
-  </div>
-  <div *ngIf="!data.isMultiDay" class="single-day-event-dot" [ngStyle]="{background: data.original.color, color: '#000'}"></div>
-  <div *ngIf="!data.isMultiDay" class="single-day-event">{{data.original.title}}</div>
+  @if (data.isMultiDay) {
+  <div [ngStyle]="{background: data.original.color, color: '#000'}" class="multi-day-event">{{data.original.title}}</div>
+  } @if (!data.isMultiDay) {
+  <div class="single-day-event-dot" [ngStyle]="{background: data.original.color, color: '#000'}"></div>
+  } @if (!data.isMultiDay) {
+  <div class="single-day-event">{{data.original.title}}</div>
+  }
 </ng-template>

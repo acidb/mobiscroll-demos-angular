@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, NgZone, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -26,12 +25,12 @@ setOptions({
   templateUrl: './sync-events-google-calendar.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
     public notify: Notifications,
-    public zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   @ViewChild('popup', { static: false }) popup!: MbscPopup;
@@ -70,14 +69,14 @@ export class AppComponent implements OnInit {
         googleCalendarSync
           .getEvents(this.calendarIds, this.startDate, this.endDate)
           .then((resp) => {
-            this.zone.run(() => {
-              this.myEvents = resp;
-              this.isLoading = false;
-            });
+            this.myEvents = resp;
+            this.isLoading = false;
+            this.cdr.markForCheck();
           })
           .catch((error) => {
             this.onError(error);
           });
+        this.cdr.markForCheck();
       }
     }, 200);
   }
@@ -103,14 +102,14 @@ export class AppComponent implements OnInit {
 
         this.myCalendars = calendars;
         this.isLoading = true;
+        this.cdr.markForCheck();
 
         return googleCalendarSync.getEvents(this.calendarIds, this.startDate, this.endDate);
       })
       .then((resp) => {
-        this.zone.run(() => {
-          this.myEvents = resp;
-          this.isLoading = false;
-        });
+        this.myEvents = resp;
+        this.isLoading = false;
+        this.cdr.markForCheck();
       })
       .catch((error) => {
         this.onError(error);
@@ -145,10 +144,9 @@ export class AppComponent implements OnInit {
     googleCalendarSync
       .getEvents(this.calendarIds, this.startDate, this.endDate)
       .then((resp) => {
-        this.zone.run(() => {
-          this.myEvents = resp;
-          this.isLoading = false;
-        });
+        this.myEvents = resp;
+        this.isLoading = false;
+        this.cdr.markForCheck();
       })
       .catch((error) => {
         this.onError(error);
@@ -184,9 +182,11 @@ export class AppComponent implements OnInit {
       clientId: '<YOUR_GOOGLE_CLIENT_ID>',
       onSignedIn: () => {
         this.onSignedIn();
+        this.cdr.markForCheck();
       },
       onSignedOut: () => {
         this.onSignedOut();
+        this.cdr.markForCheck();
       },
     });
   }

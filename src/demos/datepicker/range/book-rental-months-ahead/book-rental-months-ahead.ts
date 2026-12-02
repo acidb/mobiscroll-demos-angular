@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { formatDate, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
 
@@ -17,10 +16,13 @@ const now = new Date();
   encapsulation: ViewEncapsulation.None,
   templateUrl: './book-rental-months-ahead.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   min = dyndatetime('y,m,d');
   labels: any = [];
@@ -229,6 +231,7 @@ export class AppComponent implements OnInit {
       this.labels = labels;
       this.invalid = invalids;
       this.colors = [...colors, ...this.monthColors];
+      this.cdr.markForCheck();
     });
   }
 }

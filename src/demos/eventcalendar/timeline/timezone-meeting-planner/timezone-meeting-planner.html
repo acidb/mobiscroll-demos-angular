@@ -45,19 +45,19 @@
     <div class="mds-meeting-participant-cont">
       <div class="mds-meeting-participant-name">{{resource.name}}</div>
       <div>
-        <span *ngIf="resource.organizer">Organizer </span>
+        @if (resource.organizer) {
+        <span>Organizer </span>
+        }
         <span class="mds-meeting-participant-offset">{{resource.utcOffset}}</span>
       </div>
       <img class="mds-meeting-participant-avatar" [attr.alt]="resource.name" [src]="resource.img" />
     </div>
   </ng-template>
   <ng-template #myCellTemplate let-args>
-    <div
-      class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center"
-      [ngStyle]="{'background-color': hProps.color}"
-      *ngIf="getHourProps(args.date.getHours(), args.resource.timezone) as hProps"
-    >
+    @if (getHourProps(args.date.getHours(), args.resource.timezone); as hProps) {
+    <div class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center" [ngStyle]="{'background-color': hProps.color}">
       {{hProps.title}} {{hProps.isAM ? ' AM' : ' PM'}}
     </div>
+    }
   </ng-template>
 </mbsc-eventcalendar>

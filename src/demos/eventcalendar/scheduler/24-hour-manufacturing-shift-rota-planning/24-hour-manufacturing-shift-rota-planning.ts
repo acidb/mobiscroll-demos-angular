@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarColor,
   MbscCalendarEvent,
@@ -40,7 +40,10 @@ interface Shift {
   encapsulation: ViewEncapsulation.None,
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   morningColor = '#4a8c4d';
   afternoonColor = '#f87c6b';
@@ -529,12 +532,14 @@ export class AppComponent {
           resource: String(args.resource.id),
         };
         this.colors = [...this.colors, this.availableSlotOnHover!];
+        this.cdr.markForCheck();
       }
     },
     onCellHoverOut: () => {
       if (this.availableSlotOnHover) {
         this.colors = this.colors.filter((c) => c !== this.availableSlotOnHover);
         this.availableSlotOnHover = null;
+        this.cdr.markForCheck();
       }
     },
     onEventCreate: (args: MbscEventCreateEvent) => {
@@ -561,6 +566,7 @@ export class AppComponent {
       this.redResources = { ...this.redResources, [String(event.resource) + day.toISOString()]: false };
       this.availableSlotOnHover = null;
       this.myEvents = [...this.myEvents, { ...event, id: Date.now() }];
+      this.cdr.markForCheck();
       return;
     },
     onEventClick: () => {
@@ -584,6 +590,7 @@ export class AppComponent {
       const day = new Date(args.event.start as Date);
       day.setHours(0, 0, 0, 0);
       this.redResources = { ...this.redResources, [resource + day.toISOString()]: true };
+      this.cdr.markForCheck();
       this.notify.toast({
         message: (args.event.title as string) + ' deleted',
       });
@@ -674,6 +681,7 @@ export class AppComponent {
       this.draggedEventStart = null;
       this.draggedEventEnd = null;
       this.draggedEventResource = null;
+      this.cdr.markForCheck();
       return;
     },
     groupBy: 'date',

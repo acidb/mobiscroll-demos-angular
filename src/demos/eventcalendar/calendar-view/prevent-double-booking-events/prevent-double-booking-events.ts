@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
   MbscCalendarEvent,
@@ -24,7 +23,7 @@ const d = now.getDate();
   templateUrl: './prevent-double-booking-events.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(private notify: Notifications) {}

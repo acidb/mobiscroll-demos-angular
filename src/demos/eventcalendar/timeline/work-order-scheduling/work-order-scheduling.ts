@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -28,10 +27,13 @@ setOptions({
   templateUrl: './work-order-scheduling.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('calendar', { static: false })
   calendar!: MbscEventcalendar;
@@ -307,6 +309,7 @@ export class AppComponent {
       this.popupAnchor = args.domEvent.currentTarget;
       // Open the popup
       this.popup.open();
+      this.cdr.markForCheck();
     },
     onEventCreated: (args) => {
       setTimeout(() => {
@@ -320,11 +323,13 @@ export class AppComponent {
         this.popupAnchor = args.target;
         // Open the popup
         this.popup.open();
+        this.cdr.markForCheck();
       });
     },
     onEventDeleted: (args) => {
       setTimeout(() => {
         this.deleteEvent(args.event);
+        this.cdr.markForCheck();
       });
     },
     onEventUpdated: () => {
@@ -366,6 +371,7 @@ export class AppComponent {
         // Refresh the list, if add popup was canceled, to remove the temporary event
         this.myEvents = [...this.myEvents];
       }
+      this.cdr.markForCheck();
     },
     responsive: {
       medium: {
@@ -424,6 +430,7 @@ export class AppComponent {
       button: {
         action: () => {
           this.myEvents = [...this.myEvents, event];
+          this.cdr.markForCheck();
         },
         text: 'Undo',
       },

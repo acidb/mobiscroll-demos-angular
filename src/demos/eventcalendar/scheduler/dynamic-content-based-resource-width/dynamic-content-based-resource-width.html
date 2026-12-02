@@ -9,6 +9,8 @@
 <ng-template #resourceTemp let-resource>
   <div class="mds-variable-res-col-name mbsc-flex mbsc-align-items-center mbsc-justify-content-center">{{ resource.name }}</div>
   <div class="mds-variable-res-col-icons">
-    <div *ngFor="let icon of getIcons(resource)" [innerHTML]="icon.safeSvg" [title]="icon.title" class="mds-variable-res-col-icon"></div>
+    @for (icon of getIcons(resource); track icon) {
+    <div [innerHTML]="icon.safeSvg" [title]="icon.title" class="mds-variable-res-col-icon"></div>
+    }
   </div>
 </ng-template>

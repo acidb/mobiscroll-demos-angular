@@ -48,17 +48,20 @@
 
   <!-- Custom resource -->
   <ng-template #customResourceTemplate let-resource>
-    <div class="mbsc-flex" *ngIf="groupBy === 'assignee'">
+    @if (groupBy === 'assignee') {
+    <div class="mbsc-flex">
       <img [alt]="resource.name" class="mds-event-group-avatar" [src]="resource.img" />
       <div class="mds-event-group-cont">
         <div class="mds-event-group-name">{{ resource.name }}</div>
         <div class="mds-event-group-title">{{ resource.title }}</div>
       </div>
     </div>
-    <div class="mbsc-flex mds-event-group-type-resource" *ngIf="groupBy === 'type'">
+    } @if (groupBy === 'type') {
+    <div class="mbsc-flex mds-event-group-type-resource">
       <div class="mds-event-group-type-badge" [style.background-color]="resource.color"></div>
       <div class="mds-event-group-type-name">{{ resource.name }}</div>
     </div>
+    }
   </ng-template>
 
   <!-- Grouped Event Template -->
@@ -90,9 +93,10 @@
       </div>
 
       <div class="mds-event-group-events">
-        <div class="mds-event-group-events-inner" *ngIf="!event.original.collapsed">
+        @if (!event.original.collapsed) {
+        <div class="mds-event-group-events-inner">
+          @for (ev of event.original.originalEvents; track ev) {
           <div
-            *ngFor="let ev of event.original.originalEvents"
             class="mds-event-group-original-event"
             [style.margin-left]="getEventMarginLeft(ev, event.original)"
             [style.width]="getEventWidth(ev, event.original)"
@@ -105,18 +109,11 @@
                   {{ formatEventDate(ev.start) }} - {{ formatEventDate(ev.end) }}
                 </div>
                 <div class="mbsc-flex mds-event-group-event-detail">
-                  <img
-                    *ngIf="getDetailInfo(ev).avatarUrl"
-                    [src]="getDetailInfo(ev).avatarUrl"
-                    [alt]="getDetailInfo(ev).detailText"
-                    class="mds-event-group-event-avatar"
-                  />
-                  <span
-                    *ngIf="getDetailInfo(ev).typeDotColor"
-                    class="mds-event-group-type-dot"
-                    [style.background-color]="getDetailInfo(ev).typeDotColor"
-                  >
-                  </span>
+                  @if (getDetailInfo(ev).avatarUrl) {
+                  <img [src]="getDetailInfo(ev).avatarUrl" [alt]="getDetailInfo(ev).detailText" class="mds-event-group-event-avatar" />
+                  } @if (getDetailInfo(ev).typeDotColor) {
+                  <span class="mds-event-group-type-dot" [style.background-color]="getDetailInfo(ev).typeDotColor"> </span>
+                  }
                   <div class="mds-event-group-event-info mds-event-group-text-truncate">{{ getDetailInfo(ev).detailText }}</div>
                 </div>
               </div>
@@ -126,7 +123,9 @@
               ></div>
             </div>
           </div>
+          }
         </div>
+        }
       </div>
     </div>
   </ng-template>
@@ -139,23 +138,22 @@
       </div>
       <div class="mbsc-flex mds-event-simple-right">
         <div class="mds-event-simple-date">{{ formatEventDate(event.original.start) }} - {{ formatEventDate(event.original.end) }}</div>
-        <div class="mbsc-flex mds-event-simple-subtitle-wrapper" *ngIf="getDetailInfo(event.original).detailText">
+        @if (getDetailInfo(event.original).detailText) {
+        <div class="mbsc-flex mds-event-simple-subtitle-wrapper">
+          @if (getDetailInfo(event.original).avatarUrl) {
           <img
-            *ngIf="getDetailInfo(event.original).avatarUrl"
             [src]="getDetailInfo(event.original).avatarUrl"
             [alt]="getDetailInfo(event.original).detailText"
             class="mds-event-simple-avatar"
           />
-          <span
-            *ngIf="getDetailInfo(event.original).typeDotColor"
-            class="mds-event-simple-type-dot"
-            [style.background-color]="getDetailInfo(event.original).typeDotColor"
-          >
-          </span>
+          } @if (getDetailInfo(event.original).typeDotColor) {
+          <span class="mds-event-simple-type-dot" [style.background-color]="getDetailInfo(event.original).typeDotColor"> </span>
+          }
           <div class="mbsc-flex mds-event-simple-subtitle" [style.margin-left]="groupBy === 'type' ? '25px' : ''">
             {{ getDetailInfo(event.original).detailText }}
           </div>
         </div>
+        }
       </div>
     </div>
   </ng-template>

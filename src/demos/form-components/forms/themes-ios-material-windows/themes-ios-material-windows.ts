@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -10,7 +9,7 @@ setOptions({
   selector: 'app-forms-themes-ios-material-windows',
   templateUrl: './themes-ios-material-windows.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   sel = 'Opel';

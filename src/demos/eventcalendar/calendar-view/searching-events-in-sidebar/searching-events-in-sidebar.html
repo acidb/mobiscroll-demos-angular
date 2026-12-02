@@ -8,13 +8,14 @@
         inputStyle="outline"
         placeholder="Search events"
       ></mbsc-input>
+      @if (displayResults) {
       <mbsc-eventcalendar
-        *ngIf="displayResults"
         [data]="listEvents"
         [showControls]="false"
         [view]="listView"
         (onEventClick)="onEventClick($event)"
       ></mbsc-eventcalendar>
+      }
     </div>
     <div class="mds-search-calendar mbsc-flex-1-1">
       <mbsc-eventcalendar

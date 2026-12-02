@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -29,7 +29,10 @@ setOptions({
   imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {
     this.myResources.forEach((site) => {
       this.myFilters.push({ id: site.id as string, name: site.name as string, value: true });
     });
@@ -1400,6 +1403,7 @@ export class AppComponent {
     clearTimeout(this.searchTimeout);
     this.searchTimeout = setTimeout(() => {
       this.filterResources(this.filters, this.searchQuery);
+      this.cdr.markForCheck();
     }, 300);
   }
 

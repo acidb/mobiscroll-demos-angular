@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
@@ -21,7 +20,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './role-based-views-with-different-permission.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(private notify: Notifications) {}

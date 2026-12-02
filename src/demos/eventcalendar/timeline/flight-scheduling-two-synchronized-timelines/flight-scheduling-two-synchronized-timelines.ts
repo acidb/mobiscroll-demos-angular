@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarColor,
   MbscCalendarEvent,
@@ -23,10 +22,13 @@ setOptions({
   templateUrl: './flight-scheduling-two-synchronized-timelines.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   bookings: MbscCalendarEvent[] = [
     {
@@ -446,6 +448,7 @@ export class AppComponent {
     onPageLoading: (args) => {
       setTimeout(() => {
         this.selectedDate = args.firstDay;
+        this.cdr.markForCheck();
       }, 100);
     },
     onPageLoaded: () => {
@@ -483,11 +486,13 @@ export class AppComponent {
           display: 'center',
           message: 'Flight scheduled',
         });
+        this.cdr.markForCheck();
       });
     },
     onEventDeleted: (args) => {
       setTimeout(() => {
         this.flights = this.flights.filter((flight) => flight.id !== args.event.id);
+        this.cdr.markForCheck();
       });
     },
     onEventCreateFailed: () => {
@@ -534,12 +539,14 @@ export class AppComponent {
         }
       });
       this.invalid = [invalid];
+      this.cdr.markForCheck();
     },
     onEventDragEnd: () => {
       this.flights.forEach((flight) => {
         delete flight.cssClass;
       });
       this.invalid = [];
+      this.cdr.markForCheck();
     },
     onPageLoaded: () => {
       if (!this.secondCalCont) {

@@ -7,6 +7,8 @@
   (onCellHoverOut)="onCellHoverOut()"
 >
   <ng-template #customDayTemplate let-data>
-    <button (click)="addEvent()" *ngIf="isHovered(data.date)" class="mds-cell-summary-btn">Add event</button>
+    @if (isHovered(data.date)) {
+    <button (click)="addEvent()" class="mds-cell-summary-btn">Add event</button>
+    }
   </ng-template>
 </mbsc-eventcalendar>

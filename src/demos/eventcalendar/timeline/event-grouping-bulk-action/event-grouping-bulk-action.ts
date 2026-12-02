@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -2388,14 +2387,17 @@ interface GroupData {
   styleUrl: './event-grouping-bulk-action.css',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
   @ViewChild('calendar', { static: false })
   calendar!: MbscEventcalendar;
   @ViewChild('editDatePickerRef', { static: false })
   editDatePicker!: MbscDatepicker;
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   rawEvents: MbscCalendarEvent[] = defaultEvents;
   displayEvents: MbscCalendarEvent[] = [];
@@ -2747,6 +2749,7 @@ export class AppComponent implements OnInit {
               applyUpdate();
               this.notify.toast({ message: `"${oldEvent.title}" moved to ${toLabel}.` });
             }
+            this.cdr.markForCheck();
           },
         });
       } else {

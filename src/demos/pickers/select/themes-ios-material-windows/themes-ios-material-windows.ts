@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscModule, MbscSelectOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -6,7 +5,7 @@ import { MbscModule, MbscSelectOptions /* localeImport */ } from '@mobiscroll/an
   selector: 'app-select-themes-ios-material-windows',
   templateUrl: './themes-ios-material-windows.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myData = [

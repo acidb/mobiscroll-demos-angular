@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { dayjsTimezone, MbscCalendarEvent, MbscEventcalendarOptions, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import dayjs from 'dayjs';
@@ -19,7 +18,7 @@ setOptions({
   selector: 'app-scheduler-show-multiple-timezones',
   templateUrl: './show-multiple-timezones.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myEvents: MbscCalendarEvent[] = [
