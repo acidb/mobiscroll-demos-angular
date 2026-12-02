@@ -15,7 +15,6 @@ import {
 import dragula, { Drake } from 'dragula';
 import Sortable from 'sortablejs';
 import { dyndatetime } from '../../../../app/app.util';
-import 'dragula/dist/dragula.css';
 
 setOptions({
   // locale,
