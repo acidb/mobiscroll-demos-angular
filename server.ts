@@ -12,7 +12,8 @@ export function app(): express.Express {
   const browserDistFolder = resolve(serverDistFolder, '../browser');
   const indexHtml = join(serverDistFolder, 'index.server.html');
 
-  const commonEngine = new CommonEngine();
+  // Hostnames allowed to be rendered (SSRF protection). Override with the NG_ALLOWED_HOSTS env variable (comma-separated) when deploying.
+  const commonEngine = new CommonEngine({ allowedHosts: ['localhost', '127.0.0.1'] });
 
   server.set('view engine', 'html');
   server.set('views', browserDistFolder);

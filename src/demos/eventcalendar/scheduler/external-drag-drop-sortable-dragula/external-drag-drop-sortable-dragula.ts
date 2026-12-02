@@ -1,6 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   dragulaDraggable,
   MbscCalendarEvent,
@@ -12,7 +12,7 @@ import {
   setOptions,
   sortableJsDraggable /* localeImport */,
 } from '@mobiscroll/angular';
-import dragula, { Drake } from 'dragula';
+import type { Drake } from 'dragula';
 import Sortable from 'sortablejs';
 import { dyndatetime } from '../../../../app/app.util';
 
@@ -30,12 +30,15 @@ setOptions({
   imports: [CommonModule, MbscModule],
   standalone: true,
 })
-export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
+export class AppComponent implements OnInit, OnDestroy {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
     private cdr: ChangeDetectorRef,
-  ) {}
+  ) {
+    // Drag & drop setup needs the DOM, so it only runs in the browser (not during SSR)
+    afterNextRender(() => this.initDragAndDrop());
+  }
 
   @ViewChild('demoSortableList')
   demoSortableList!: ElementRef;
@@ -192,7 +195,7 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
     });
   }
 
-  ngAfterViewInit(): void {
+  async initDragAndDrop(): Promise<void> {
     this.sortableInstance = new Sortable(this.demoSortableList.nativeElement, {
       animation: 150,
       forceFallback: true,
@@ -209,6 +212,9 @@ export class AppComponent implements OnInit, OnDestroy, AfterViewInit {
         this.cdr.markForCheck();
       },
     });
+
+    // Dragula accesses `document` when imported, so it's loaded lazily to keep SSR working
+    const { default: dragula } = await import('dragula');
 
     this.drake = dragula([this.demoDragulaList.nativeElement]);
 
