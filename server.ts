@@ -1,60 +1,42 @@
-import { dirname, join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { APP_BASE_HREF } from '@angular/common';
-import { CommonEngine } from '@angular/ssr/node';
+import { join } from 'node:path';
+import { AngularNodeAppEngine, createNodeRequestHandler, isMainModule, writeResponseToNodeResponse } from '@angular/ssr/node';
 import express from 'express';
-import bootstrap from './src/main.server';
 
-// The Express app is exported so that it can be used by serverless Functions.
-export function app(): express.Express {
-  const server = express();
-  const serverDistFolder = dirname(fileURLToPath(import.meta.url));
-  const browserDistFolder = resolve(serverDistFolder, '../browser');
-  const indexHtml = join(serverDistFolder, 'index.server.html');
+const browserDistFolder = join(import.meta.dirname, '../browser');
 
-  // Hostnames allowed to be rendered (SSRF protection). Override with the NG_ALLOWED_HOSTS env variable (comma-separated) when deploying.
-  const commonEngine = new CommonEngine({ allowedHosts: ['localhost', '127.0.0.1'] });
+const app = express();
 
-  server.set('view engine', 'html');
-  server.set('views', browserDistFolder);
+// Allowed hostnames (SSRF protection) come from "security.allowedHosts" in angular.json.
+// Add more when deploying with the NG_ALLOWED_HOSTS env variable (comma-separated).
+const angularApp = new AngularNodeAppEngine();
 
-  // Example Express Rest API endpoints
-  // server.get('/api/**', (req, res) => { });
-  // Serve static files from /browser
-  server.get(
-    '*.*',
-    express.static(browserDistFolder, {
-      maxAge: '1y',
-    }),
-  );
+// Example Express Rest API endpoints:
+// App.get('/api/*', (req, res) => { });
 
-  // All regular routes use the Angular engine
-  server.get('*', (req, res, next) => {
-    const { protocol, originalUrl, baseUrl, headers } = req;
+// Serve static files from /browser
+app.use(
+  express.static(browserDistFolder, {
+    maxAge: '1y',
+    index: false,
+    redirect: false,
+  }),
+);
 
-    commonEngine
-      .render({
-        bootstrap,
-        documentFilePath: indexHtml,
-        url: `${protocol}://${headers.host}${originalUrl}`,
-        publicPath: browserDistFolder,
-        providers: [{ provide: APP_BASE_HREF, useValue: baseUrl }],
-      })
-      .then((html) => res.send(html))
-      .catch((err) => next(err));
-  });
+// All other requests are rendered by Angular
+app.use((req, res, next) => {
+  angularApp
+    .handle(req)
+    .then((response) => (response ? writeResponseToNodeResponse(response, res) : next()))
+    .catch(next);
+});
 
-  return server;
-}
-
-function run(): void {
+// Start the server if this module is the main entry point, or it is ran via PM2.
+if (isMainModule(import.meta.url) || process.env['pm_id']) {
   const port = process.env['PORT'] || 4000;
-
-  // Start up the Node server
-  const server = app();
-  server.listen(port, () => {
+  app.listen(port, () => {
     console.log(`Node Express server listening on http://localhost:${port}`);
   });
 }
 
-run();
+// The request handler used by the Angular CLI (dev-server and during build) or Firebase Cloud Functions.
+export const reqHandler = createNodeRequestHandler(app);
