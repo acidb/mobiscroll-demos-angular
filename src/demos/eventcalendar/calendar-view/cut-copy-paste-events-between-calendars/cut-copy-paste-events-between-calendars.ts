@@ -174,21 +174,26 @@ export class AppComponent {
       this.menuOpen = true;
     },
     onEventDeleted: (args: any) => {
-      this.deletedEvents = args.events;
+      const deleted: MbscCalendarEvent[] = args.events;
+      const calendar = this.activeCalendar;
+      const notDeleted = (ev: MbscCalendarEvent) => !deleted.some((event) => event.id === ev.id);
+
+      this.deletedEvents = deleted;
       this.action = 'delete';
+
+      if (calendar === 'first') {
+        this.firstEvents = this.firstEvents.filter(notDeleted);
+      } else {
+        this.secondEvents = this.secondEvents.filter(notDeleted);
+      }
+
       this.notify.snackbar({
         button: {
           action: () => {
-            const activeEvents = this.activeCalendar === 'first' ? this.firstEvents : this.secondEvents;
-            let eventsToUpdate = [...activeEvents];
-            for (const event of this.deletedEvents) {
-              eventsToUpdate = eventsToUpdate.filter((ev) => ev.id !== event.id);
-            }
-
-            if (this.activeCalendar === 'first') {
-              this.firstEvents = eventsToUpdate;
+            if (calendar === 'first') {
+              this.firstEvents = [...this.firstEvents.filter(notDeleted), ...deleted];
             } else {
-              this.secondEvents = eventsToUpdate;
+              this.secondEvents = [...this.secondEvents.filter(notDeleted), ...deleted];
             }
 
             this.deletedEvents = [];
@@ -197,9 +202,10 @@ export class AppComponent {
           text: 'Undo',
         },
         duration: 3000,
-        message: 'Event' + (this.deletedEvents.length === 1 ? '' : 's') + ' deleted',
+        message: 'Event' + (deleted.length === 1 ? '' : 's') + ' deleted',
       });
       this.dummy.nativeElement.focus();
+      this.cdr.markForCheck();
     },
   };
 

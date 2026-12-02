@@ -60,6 +60,8 @@ export class AppComponent implements OnInit {
               this.cdr.markForCheck();
             })
             .catch((error: any) => {
+              this.isLoading = false;
+              this.cdr.markForCheck();
               this.onError(error);
             });
           this.cdr.markForCheck();
@@ -177,6 +179,8 @@ export class AppComponent implements OnInit {
                 this.cdr.markForCheck();
               })
               .catch((error: any) => {
+                this.isLoading = false;
+                this.cdr.markForCheck();
                 this.onError(error);
               });
             this.cdr.markForCheck();
@@ -231,6 +235,8 @@ export class AppComponent implements OnInit {
         this.cdr.markForCheck();
       })
       .catch((error: any) => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
         this.onError(error);
       });
   }

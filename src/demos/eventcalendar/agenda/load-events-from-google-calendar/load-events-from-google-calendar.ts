@@ -73,6 +73,8 @@ export class AppComponent implements OnInit {
         this.cdr.markForCheck();
       })
       .catch((error) => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
         this.onError(error);
       });
   }

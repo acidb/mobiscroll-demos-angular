@@ -59,6 +59,8 @@ export class AppComponent implements OnInit {
               this.cdr.markForCheck();
             })
             .catch((error: any) => {
+              this.isLoading = false;
+              this.cdr.markForCheck();
               this.onError(error);
             });
           this.cdr.markForCheck();
@@ -128,7 +130,7 @@ export class AppComponent implements OnInit {
               const event = args.event;
               const calendarId = event['outlookCalendarId'];
               outlookCalendarSync
-                .deleteEvent(calendarId + 'a', event)
+                .deleteEvent(calendarId, event)
                 .then(() => {
                   this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
                   this.cdr.markForCheck();
@@ -175,6 +177,8 @@ export class AppComponent implements OnInit {
                 this.cdr.markForCheck();
               })
               .catch((error: any) => {
+                this.isLoading = false;
+                this.cdr.markForCheck();
                 this.onError(error);
               });
             this.cdr.markForCheck();
@@ -220,6 +224,8 @@ export class AppComponent implements OnInit {
           this.cdr.markForCheck();
         })
         .catch((error: any) => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
           this.onError(error);
         });
     } else {
