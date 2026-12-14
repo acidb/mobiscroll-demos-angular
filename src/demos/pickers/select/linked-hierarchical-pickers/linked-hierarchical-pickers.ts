@@ -116,7 +116,7 @@ export class AppComponent {
   subDisabled = true;
 
   getData(region: any, division: any): any {
-    let arr = [];
+    let arr;
 
     if (division) {
       arr = subdivisions[division];

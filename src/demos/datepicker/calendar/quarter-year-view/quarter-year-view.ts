@@ -53,7 +53,7 @@ export class AppComponent {
     this.activeDate = date;
   }
   onPageChange(args: any): void {
-    let type = '';
+    let type;
     if (this.calType === 'year') {
       type = 'year';
     } else {
