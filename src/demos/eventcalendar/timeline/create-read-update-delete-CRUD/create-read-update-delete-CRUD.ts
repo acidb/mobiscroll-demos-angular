@@ -25,7 +25,7 @@ setOptions({
 });
 
 @Component({
-  selector: 'app-eventcalendar-create-read-update-delete-crud',
+  selector: 'app-timeline-create-read-update-delete-crud',
   styleUrl: './create-read-update-delete-CRUD.css',
   encapsulation: ViewEncapsulation.None,
   templateUrl: './create-read-update-delete-CRUD.html',
