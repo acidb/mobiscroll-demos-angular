@@ -1,14 +1,15 @@
-import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   dayjsTimezone,
-  formatDate,
+  MbscCalendarColor,
   MbscCalendarEvent,
+  MbscCalendarInvalid,
   MbscEventcalendarView,
   MbscEventCreatedEvent,
   MbscEventDeletedEvent,
   MbscEventUpdatedEvent,
   MbscModule,
+  MbscPageLoadedEvent,
   MbscTimezonePlugin,
   Notifications,
   setOptions /* localeImport */,
@@ -27,6 +28,59 @@ setOptions({
   // theme
 });
 
+const timeOffColor = '#ffbaba4d';
+
+// The calendar dates hold the wall-clock time of the display time zone, which is UTC
+function getUtcTime(date: Date): number {
+  return Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes());
+}
+
+// The time in the resource's time zone, with the offset applied in UTC mode.
+// A local date cannot hold the hour that the browser's own daylight saving change skips.
+function getLocalTime(time: number, timezone: string) {
+  return dayjs.utc(time).add(dayjs(time).tz(timezone).utcOffset(), 'minute');
+}
+
+function getHourColor(hour: number): string {
+  if (hour < 6 || hour >= 22) {
+    return timeOffColor;
+  }
+  if (hour < 8 || hour >= 18) {
+    return '#a5ceff4d'; // Flex hours
+  }
+  return '#f7f7bb4d'; // Working hours
+}
+
+// The working, flex and time off hours of the displayed range, as colors and invalids.
+// Both are created from the same ranges, so the time off colors always match the closed hours.
+function getAvailability(resources: { id: number; timezone: string }[], start: number, end: number) {
+  const colors: MbscCalendarColor[] = [];
+  const invalid: MbscCalendarInvalid[] = [];
+
+  for (const resource of resources) {
+    let rangeStart = start;
+    let rangeColor = '';
+
+    // Check every displayed hour in the resource's own time zone
+    for (let time = start; time <= end; time += 3600000) {
+      const color = time < end ? getHourColor(getLocalTime(time, resource.timezone).hour()) : '';
+
+      if (color !== rangeColor) {
+        if (rangeColor) {
+          colors.push({ start: new Date(rangeStart), end: new Date(time), background: rangeColor, resource: resource.id });
+
+          if (rangeColor === timeOffColor) {
+            invalid.push({ start: new Date(rangeStart), end: new Date(time), resource: resource.id });
+          }
+        }
+        rangeStart = time;
+        rangeColor = color;
+      }
+    }
+  }
+  return { colors, invalid };
+}
+
 @Component({
   selector: 'app-timeline-timezone-meeting-planner',
   styleUrl: './timezone-meeting-planner.css',
@@ -34,7 +88,7 @@ setOptions({
   templateUrl: './timezone-meeting-planner.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(
@@ -46,7 +100,7 @@ export class AppComponent {
       start: dyndatetime('y,m,d,13'),
       end: dyndatetime('y,m,d,15'),
       title: 'General orientation',
-      color: '#1ad404',
+      color: '#76c96a',
       resource: [1, 2, 3, 4, 5, 6],
     },
   ];
@@ -55,46 +109,50 @@ export class AppComponent {
       id: 1,
       name: 'Keila Delores',
       timezone: 'utc',
+      city: 'UTC',
       img: 'https://img.mobiscroll.com/demos/f1.png',
-      utcOffset: '(UTC)',
       organizer: true,
     },
     {
       id: 2,
       name: 'Gene Cortez',
       timezone: 'America/Chicago',
+      city: 'Chicago',
       img: 'https://img.mobiscroll.com/demos/m1.png',
-      utcOffset: 'UTC - 5',
     },
     {
       id: 3,
       name: 'Paula Bush',
       timezone: 'America/New_York',
+      city: 'New York',
       img: 'https://img.mobiscroll.com/demos/f2.png',
-      utcOffset: 'UTC - 4',
     },
     {
       id: 4,
       name: 'Pete Nichols',
       timezone: 'Europe/London',
+      city: 'London',
       img: 'https://img.mobiscroll.com/demos/m2.png',
-      utcOffset: 'UTC + 1',
     },
     {
       id: 5,
       name: 'Jean Pearson',
       timezone: 'Europe/Berlin',
+      city: 'Berlin',
       img: 'https://img.mobiscroll.com/demos/m3.png',
-      utcOffset: 'UTC + 2',
     },
     {
       id: 6,
       name: 'Thelma Cain',
       timezone: 'Europe/Bucharest',
+      city: 'Bucharest',
       img: 'https://img.mobiscroll.com/demos/f3.png',
-      utcOffset: 'UTC + 3',
     },
   ];
+  myColors: MbscCalendarColor[] = [];
+  myInvalid: MbscCalendarInvalid[] = [];
+
+  private loadedStart = 0;
 
   myView: MbscEventcalendarView = {
     timeline: {
@@ -105,56 +163,26 @@ export class AppComponent {
 
   myTimezonePlugin: MbscTimezonePlugin = dayjsTimezone;
   myDefaultEvent(): MbscCalendarEvent {
-    return { resource: [1, 2, 3, 4, 5, 6] };
-  }
-  myInvalid: MbscCalendarEvent[] = this.getInvalids();
-
-  getHourProps(h: number, timezone: string) {
-    const offset = this.getUtcOffset(timezone);
-    const hour = h + offset;
-    const isAM = hour % 24 < 12;
-    const title = ((hour % 12) + 12) % 12 || 12;
-    const hForProps = title + ((title === 12 && !isAM) || (title !== 12 && isAM) ? 0 : 12);
-    let color = '#f7f7bb4d';
-    let invalid = false;
-
-    if (hForProps < 6 || hForProps >= 22) {
-      color = '#ffbaba4d';
-      invalid = true;
-    } else if (hForProps < 8 || (hForProps >= 18 && hForProps < 22)) {
-      color = '#a5ceff4d';
-    }
-
-    return {
-      hour: hour,
-      isAM: isAM,
-      title: title,
-      color: color,
-      invalid: invalid,
-    };
+    return { color: '#76c96a', resource: [1, 2, 3, 4, 5, 6] };
   }
 
-  getInvalids(): MbscCalendarEvent[] {
-    const invalid: MbscCalendarEvent[] = [];
+  getHourText(date: Date, timezone: string): string {
+    return getLocalTime(getUtcTime(date), timezone).format('h A');
+  }
 
-    for (const resource of this.myResources) {
-      for (let i = 0; i < 24; ++i) {
-        if (this.getHourProps(i, resource.timezone).invalid) {
-          const startTime = (i < 10 ? '0' : '') + i + ':00:00';
-          const endTime = (i < 9 ? '0' : '') + (i + 1) + ':00:00';
+  onPageLoaded(args: MbscPageLoadedEvent): void {
+    const start = getUtcTime(args.firstDay);
+    const end = getUtcTime(args.lastDay);
 
-          invalid.push({
-            start: startTime,
-            end: endTime,
-            resource: resource.id,
-            recurring: {
-              repeat: 'daily',
-            },
-          });
-        }
-      }
+    // Update only when the displayed week changes, new options would trigger another page load
+    if (start !== this.loadedStart) {
+      const availability = getAvailability(this.myResources, start, end);
+
+      this.loadedStart = start;
+      this.myColors = availability.colors;
+      this.myInvalid = availability.invalid;
+      this.cdr.markForCheck();
     }
-    return invalid;
   }
 
   onEventCreated(args: MbscEventCreatedEvent): void {
@@ -215,36 +243,13 @@ export class AppComponent {
     });
   }
 
-  getUtcOffset(timezone: string): number {
-    switch (timezone) {
-      case 'America/Los_Angeles':
-        return -7;
-      case 'America/Chicago':
-        return -5;
-      case 'America/New_York':
-        return -4;
-      case 'Europe/London':
-        return 1;
-      case 'Europe/Berlin':
-        return 2;
-      case 'Europe/Bucharest':
-        return 3;
-      case 'Asia/Shanghai':
-        return 8;
-      case 'Asia/Tokyo':
-        return 9;
-      default:
-        return 0;
-    }
-  }
-
   getTitleTime(data: any): string {
-    const start = data.startDate.clone();
-    const end = data.endDate.clone();
+    const timezone = data.currentResource.timezone;
 
-    start.setTimezone(data.currentResource.timezone);
-    end.setTimezone(data.currentResource.timezone);
-
-    return formatDate('hh:mm A', start) + ' - ' + formatDate('hh:mm A', end);
+    return (
+      getLocalTime(getUtcTime(data.startDate), timezone).format('hh:mm A') +
+      ' - ' +
+      getLocalTime(getUtcTime(data.endDate), timezone).format('hh:mm A')
+    );
   }
 }

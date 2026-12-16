@@ -2,7 +2,9 @@
   [view]="myView"
   [data]="myEvents"
   [resources]="myResources"
+  [colors]="myColors"
   [invalid]="myInvalid"
+  class="mds-meeting-planner"
   [timezonePlugin]="myTimezonePlugin"
   [dataTimezone]="'utc'"
   [displayTimezone]="'utc'"
@@ -11,24 +13,21 @@
   [dragToMove]="true"
   [dragToResize]="true"
   [dragTimeStep]="60"
+  (onPageLoaded)="onPageLoaded($event)"
   (onEventCreated)="onEventCreated($event)"
   (onEventUpdated)="onEventUpdated($event)"
   (onEventDeleted)="onEventDeleted($event)"
   (onEventCreateFailed)="createUpdateEvent($event.event, true)"
   (onEventUpdateFailed)="createUpdateEvent($event.event, false)"
   [extendDefaultEvent]="myDefaultEvent"
-  [timelineEventTemplate]="myEventTemplate"
+  [timelineEventContentTemplate]="myEventContentTemplate"
   [headerTemplate]="myHeaderTemplate"
   [resourceTemplate]="myResourceTemplate"
   [cellTemplate]="myCellTemplate"
 >
-  <ng-template #myEventTemplate let-data>
-    <div class="mds-meeting-planner-cont" [ngStyle]="{background: data.color}">
-      <div class="mds-meeting-planner-wrapper">
-        <div class="mds-meeting-planner-title">{{data.title}}</div>
-        <div class="mds-meeting-planner-time">{{getTitleTime(data)}}</div>
-      </div>
-    </div>
+  <ng-template #myEventContentTemplate let-data>
+    <div class="mds-meeting-planner-title">{{data.title}}</div>
+    <div class="mds-meeting-planner-time">{{getTitleTime(data)}}</div>
   </ng-template>
   <ng-template #myHeaderTemplate>
     <mbsc-calendar-nav class="mds-timezone-nav"></mbsc-calendar-nav>
@@ -48,16 +47,14 @@
         @if (resource.organizer) {
         <span>Organizer </span>
         }
-        <span class="mds-meeting-participant-offset">{{resource.utcOffset}}</span>
+        <span class="mds-meeting-participant-offset">{{resource.city}}</span>
       </div>
       <img class="mds-meeting-participant-avatar" [attr.alt]="resource.name" [src]="resource.img" />
     </div>
   </ng-template>
   <ng-template #myCellTemplate let-args>
-    @if (getHourProps(args.date.getHours(), args.resource.timezone); as hProps) {
-    <div class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center" [ngStyle]="{'background-color': hProps.color}">
-      {{hProps.title}} {{hProps.isAM ? ' AM' : ' PM'}}
+    <div class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center">
+      {{getHourText(args.date, args.resource.timezone)}}
     </div>
-    }
   </ng-template>
 </mbsc-eventcalendar>
