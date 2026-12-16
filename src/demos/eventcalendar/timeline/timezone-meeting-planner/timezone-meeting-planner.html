@@ -2,7 +2,6 @@
   [view]="myView"
   [data]="myEvents"
   [resources]="myResources"
-  [colors]="myColors"
   [invalid]="myInvalid"
   class="mds-meeting-planner"
   [timezonePlugin]="myTimezonePlugin"
@@ -53,8 +52,11 @@
     </div>
   </ng-template>
   <ng-template #myCellTemplate let-args>
-    <div class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center">
-      {{getHourText(args.date, args.resource.timezone)}}
+    <div
+      class="mds-meeting-planner-time-slot mbsc-flex mbsc-justify-content-center"
+      [style.background]="getCellColor(args.date, args.resource.timezone)"
+    >
+      <div class="mds-meeting-planner-hour">{{getHourText(args.date, args.resource.timezone)}}</div>
     </div>
   </ng-template>
 </mbsc-eventcalendar>

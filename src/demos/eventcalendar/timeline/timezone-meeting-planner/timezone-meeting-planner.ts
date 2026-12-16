@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   dayjsTimezone,
-  MbscCalendarColor,
   MbscCalendarEvent,
   MbscCalendarInvalid,
   MbscEventcalendarView,
@@ -29,6 +28,7 @@ setOptions({
 });
 
 const timeOffColor = '#ffbaba4d';
+const offsets: Record<string, number> = {};
 
 // The calendar dates hold the wall-clock time of the display time zone, which is UTC
 function getUtcTime(date: Date): number {
@@ -37,8 +37,14 @@ function getUtcTime(date: Date): number {
 
 // The time in the resource's time zone, with the offset applied in UTC mode.
 // A local date cannot hold the hour that the browser's own daylight saving change skips.
+// The offsets are cached, the time zone conversion is slow and the cells are rendered often.
 function getLocalTime(time: number, timezone: string) {
-  return dayjs.utc(time).add(dayjs(time).tz(timezone).utcOffset(), 'minute');
+  const key = timezone + time;
+
+  if (offsets[key] === undefined) {
+    offsets[key] = dayjs(time).tz(timezone).utcOffset();
+  }
+  return dayjs.utc(time).add(offsets[key], 'minute');
 }
 
 function getHourColor(hour: number): string {
@@ -51,34 +57,27 @@ function getHourColor(hour: number): string {
   return '#f7f7bb4d'; // Working hours
 }
 
-// The working, flex and time off hours of the displayed range, as colors and invalids.
-// Both are created from the same ranges, so the time off colors always match the closed hours.
-function getAvailability(resources: { id: number; timezone: string }[], start: number, end: number) {
-  const colors: MbscCalendarColor[] = [];
+// The time off hours of the displayed range, as invalids.
+// They use the same hour colors as the cells, so the time off cells always match the closed hours.
+function getTimeOff(resources: { id: number; timezone: string }[], start: number, end: number) {
   const invalid: MbscCalendarInvalid[] = [];
 
   for (const resource of resources) {
-    let rangeStart = start;
-    let rangeColor = '';
+    let rangeStart: number | null = null;
 
     // Check every displayed hour in the resource's own time zone
     for (let time = start; time <= end; time += 3600000) {
-      const color = time < end ? getHourColor(getLocalTime(time, resource.timezone).hour()) : '';
+      const isOff = time < end && getHourColor(getLocalTime(time, resource.timezone).hour()) === timeOffColor;
 
-      if (color !== rangeColor) {
-        if (rangeColor) {
-          colors.push({ start: new Date(rangeStart), end: new Date(time), background: rangeColor, resource: resource.id });
-
-          if (rangeColor === timeOffColor) {
-            invalid.push({ start: new Date(rangeStart), end: new Date(time), resource: resource.id });
-          }
-        }
+      if (isOff && rangeStart === null) {
         rangeStart = time;
-        rangeColor = color;
+      } else if (!isOff && rangeStart !== null) {
+        invalid.push({ start: new Date(rangeStart), end: new Date(time), resource: resource.id });
+        rangeStart = null;
       }
     }
   }
-  return { colors, invalid };
+  return invalid;
 }
 
 @Component({
@@ -149,7 +148,6 @@ export class AppComponent {
       img: 'https://img.mobiscroll.com/demos/f3.png',
     },
   ];
-  myColors: MbscCalendarColor[] = [];
   myInvalid: MbscCalendarInvalid[] = [];
 
   private loadedStart = 0;
@@ -170,17 +168,20 @@ export class AppComponent {
     return getLocalTime(getUtcTime(date), timezone).format('h A');
   }
 
+  // The cell background shows the working, flex and time off hours of the resource.
+  // Painting them in the cell is much faster than passing them in the colors option.
+  getCellColor(date: Date, timezone: string): string {
+    return getHourColor(getLocalTime(getUtcTime(date), timezone).hour());
+  }
+
   onPageLoaded(args: MbscPageLoadedEvent): void {
     const start = getUtcTime(args.firstDay);
     const end = getUtcTime(args.lastDay);
 
     // Update only when the displayed week changes, new options would trigger another page load
     if (start !== this.loadedStart) {
-      const availability = getAvailability(this.myResources, start, end);
-
       this.loadedStart = start;
-      this.myColors = availability.colors;
-      this.myInvalid = availability.invalid;
+      this.myInvalid = getTimeOff(this.myResources, start, end);
       this.cdr.markForCheck();
     }
   }
