@@ -88,7 +88,7 @@ export class AppComponent {
     const y = d.getFullYear();
     const m = d.getMonth();
 
-    this.http.jsonp('https://trial.mobiscroll.com/getprices/?year=' + y + '&month=' + m, 'callback').subscribe((bookings: any) => {
+    this.http.get('https://node.mobiscroll.com/trial/getprices/?year=' + y + '&month=' + m).subscribe((bookings: any) => {
       for (const booking of bookings) {
         const date = new Date(booking.d);
 
@@ -112,7 +112,7 @@ export class AppComponent {
     const y = d.getFullYear();
     const m = d.getMonth();
 
-    this.http.jsonp('https://trial.mobiscroll.com/getbookingtime/?year=' + y + '&month=' + m, 'callback').subscribe((bookings: any) => {
+    this.http.get('https://node.mobiscroll.com/trial/getbookingtime/?year=' + y + '&month=' + m).subscribe((bookings: any) => {
       for (const booking of bookings) {
         const date = new Date(booking.d);
         if (booking.nr > 0) {
@@ -136,7 +136,7 @@ export class AppComponent {
     const y = d.getFullYear();
     const m = d.getMonth();
 
-    this.http.jsonp('https://trial.mobiscroll.com/getbookings/?year=' + y + '&month=' + m, 'callback').subscribe((bookings: any) => {
+    this.http.get('https://node.mobiscroll.com/trial/getbookings/?year=' + y + '&month=' + m).subscribe((bookings: any) => {
       for (const booking of bookings) {
         const date = new Date(booking.d);
         if (booking.nr > 0) {

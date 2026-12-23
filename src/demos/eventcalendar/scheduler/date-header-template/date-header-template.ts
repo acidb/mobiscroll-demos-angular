@@ -135,7 +135,7 @@ export class AppComponent implements OnInit {
   formatDate = formatDate;
 
   ngOnInit(): void {
-    this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/resource-events/', 'callback').subscribe((resp) => {
+    this.http.get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/resource-events/').subscribe((resp) => {
       this.myEvents = resp;
       this.cdr.markForCheck();
     });

@@ -58,7 +58,7 @@ export class AppComponent {
     this.timer = setTimeout(() => {
       if (searchText.length > 0) {
         this.http
-          .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/searchevents-timeline/?text=' + searchText, 'callback')
+          .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/searchevents-timeline/?text=' + searchText)
           .subscribe((resp: MbscCalendarEvent[]) => {
             this.listEvents = resp;
             this.displayResults = true;
@@ -77,7 +77,7 @@ export class AppComponent {
 
     setTimeout(() => {
       this.http
-        .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/searchevents-timeline/?start=' + start + '&end=' + end, 'callback')
+        .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/searchevents-timeline/?start=' + start + '&end=' + end)
         .subscribe((resp) => {
           this.calEvents = resp;
           this.cdr.markForCheck();

@@ -61,7 +61,7 @@ export class AppComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.http.get('https://trial.mobiscroll.com/content/languages.json').subscribe((resp: any) => {
+    this.http.get('https://node.mobiscroll.com/trial/content/languages.json').subscribe((resp: any) => {
       this.remoteData = resp;
       this.cdr.markForCheck();
     });

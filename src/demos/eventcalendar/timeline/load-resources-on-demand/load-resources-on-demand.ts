@@ -173,7 +173,7 @@ export class AppComponent {
     const resource = args.resourceObj!;
 
     if (!resource['loaded']) {
-      this.http.jsonp<any>('https://trial.mobiscroll.com/load-resources/?res=' + args.resource, 'callback').subscribe((data) => {
+      this.http.get<any>('https://node.mobiscroll.com/trial/load-resources/?res=' + args.resource).subscribe((data) => {
         const newEvents = [...this.myEvents, ...data.events];
 
         resource.children = data.resources;

@@ -58,7 +58,7 @@ export class AppComponent {
       const end = formatDate('YYYY-MM-DD', args.viewEnd);
 
       this.http
-        .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/load-data-scroll/?start=' + start + '&end=' + end, 'callback')
+        .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/load-data-scroll/?start=' + start + '&end=' + end)
         .subscribe((data: any) => {
           this.myEvents = data.events;
           this.cdr.detectChanges();

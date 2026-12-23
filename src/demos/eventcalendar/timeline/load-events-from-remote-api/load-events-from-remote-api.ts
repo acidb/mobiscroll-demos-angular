@@ -56,7 +56,7 @@ export class AppComponent implements OnInit {
   myView: MbscEventcalendarView = { timeline: { type: 'day' } };
 
   ngOnInit(): void {
-    this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/timeline-events/', 'callback').subscribe((resp) => {
+    this.http.get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/timeline-events/').subscribe((resp) => {
       this.myEvents = resp;
       this.cdr.markForCheck();
     });

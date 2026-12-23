@@ -1,5 +1,6 @@
+import { isPlatformBrowser } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, PLATFORM_ID } from '@angular/core';
 import { MbscCalendarEvent, MbscEventcalendarOptions, MbscModule, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -19,6 +20,7 @@ export class AppComponent {
     private http: HttpClient,
     private notify: Notifications,
     private cdr: ChangeDetectorRef,
+    @Inject(PLATFORM_ID) private platformId: object,
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
@@ -33,13 +35,16 @@ export class AppComponent {
       const month = event.month.getMonth();
 
       this.http
-        .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/monthlyevents/?year=' + year + '&month=' + month + '&vers=5', 'callback')
+        .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/monthlyevents/?year=' + year + '&month=' + month + '&vers=5')
         .subscribe((data) => {
           this.myEvents = data;
 
-          this.notify.toast({
-            message: 'New events loaded',
-          });
+          // The toast needs the DOM: during server-side rendering the events load, but no toast is shown
+          if (isPlatformBrowser(this.platformId)) {
+            this.notify.toast({
+              message: 'New events loaded',
+            });
+          }
           this.cdr.markForCheck();
         });
     },

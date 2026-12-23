@@ -194,7 +194,7 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     const y = now.getFullYear();
     const m = now.getMonth();
-    this.http.jsonp('https://trial.mobiscroll.com/getrentals/?year=' + y + '&month=' + m, 'callback').subscribe((data: any) => {
+    this.http.get('https://node.mobiscroll.com/trial/getrentals/?year=' + y + '&month=' + m).subscribe((data: any) => {
       const prices = data.prices;
       const bookings = data.bookings;
       const labels: any = [];

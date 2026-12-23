@@ -72,7 +72,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/custom-events/', 'callback').subscribe((resp) => {
+    this.http.get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/custom-events/').subscribe((resp) => {
       this.myEvents = resp.map((e) => {
         e.color = this.myResources.find((r) => r.id === e['participant'])!.color;
         return e;

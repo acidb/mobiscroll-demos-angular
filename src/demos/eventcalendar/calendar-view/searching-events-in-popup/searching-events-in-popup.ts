@@ -73,13 +73,11 @@ export class AppComponent {
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       if (searchText.length > 0) {
-        this.http
-          .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/searchevents/?text=' + searchText, 'callback')
-          .subscribe((resp) => {
-            this.listEvents = resp;
-            this.popup.open();
-            this.cdr.markForCheck();
-          });
+        this.http.get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/searchevents/?text=' + searchText).subscribe((resp) => {
+          this.listEvents = resp;
+          this.popup.open();
+          this.cdr.markForCheck();
+        });
       } else {
         this.popup.close();
       }
@@ -97,7 +95,7 @@ export class AppComponent {
     const end = formatDate('YYYY-MM-DD', args.viewEnd);
 
     this.http
-      .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/searchevents/?start=' + start + '&end=' + end, 'callback')
+      .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/searchevents/?start=' + start + '&end=' + end)
       .subscribe((resp) => {
         this.calEvents = resp;
         this.cdr.markForCheck();

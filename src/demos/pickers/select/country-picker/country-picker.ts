@@ -24,7 +24,7 @@ export class AppComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.http.get('https://trial.mobiscroll.com/content/countries.json').subscribe((resp: any) => {
+    this.http.get('https://node.mobiscroll.com/trial/content/countries.json').subscribe((resp: any) => {
       const countries = [];
       for (const country of resp) {
         countries.push({ text: country.text, value: country.value });

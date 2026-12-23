@@ -22,7 +22,7 @@ export class AppComponent implements OnInit {
   events: any;
 
   ngOnInit() {
-    this.http.jsonp('https://trial.mobiscroll.com/events/?vers=5', 'callback').subscribe((resp: any) => {
+    this.http.get('https://node.mobiscroll.com/trial/events/?vers=5').subscribe((resp: any) => {
       this.events = resp;
       this.cdr.markForCheck();
     });

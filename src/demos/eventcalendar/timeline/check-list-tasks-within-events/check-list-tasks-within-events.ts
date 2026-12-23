@@ -112,7 +112,7 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/events-check-list-tasks/', 'callback').subscribe((resp) => {
+    this.http.get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/events-check-list-tasks/').subscribe((resp) => {
       this.myEvents = resp;
       this.cdr.markForCheck();
     });

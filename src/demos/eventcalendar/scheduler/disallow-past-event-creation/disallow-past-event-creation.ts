@@ -95,7 +95,7 @@ export class AppComponent implements OnInit {
   };
 
   ngOnInit(): void {
-    this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/events/?vers=5', 'callback').subscribe((events: any) => {
+    this.http.get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/events/?vers=5').subscribe((events: any) => {
       for (const event of events) {
         // Convert dates to date objects
         event.start = event.start ? new Date(event.start) : event.start;

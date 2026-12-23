@@ -96,7 +96,7 @@ export class AppComponent implements OnInit {
   }
 
   remoteFiltering(filterText: any): void {
-    this.http.jsonp<any>('https://trial.mobiscroll.com/airports/' + encodeURIComponent(filterText), 'callback').subscribe((data) => {
+    this.http.get<any>('https://node.mobiscroll.com/trial/airports/' + encodeURIComponent(filterText)).subscribe((data) => {
       const airports = [];
       for (const item of data) {
         airports.push({ text: item.name, value: item.code });
