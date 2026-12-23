@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, NgZone, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarView,
@@ -23,13 +22,10 @@ setOptions({
   templateUrl: './resource-drag-drop-reorder.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
-  constructor(
-    public notify: Notifications,
-    public zone: NgZone,
-  ) {}
+  constructor(public notify: Notifications) {}
   isReorder = false;
   myResources: MbscResource[] = [
     { id: 1, name: 'Resource 1' },

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscDatepicker, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
@@ -17,7 +16,7 @@ const week = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
   encapsulation: ViewEncapsulation.None,
   templateUrl: './mobile-desktop-usage.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
   @ViewChild('picker', { static: false })

@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -20,10 +19,13 @@ setOptions({
   selector: 'app-timeline-calendar-zoom',
   templateUrl: './calendar-zoom.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('calendar', { static: false })
   public myCalendar!: MbscEventcalendar;
@@ -89,6 +91,7 @@ export class AppComponent implements OnInit {
   public ngOnInit(): void {
     this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/timeline-zoom-events/', 'callback').subscribe((resp) => {
       this.myEvents = resp;
+      this.cdr.markForCheck();
     });
   }
 }

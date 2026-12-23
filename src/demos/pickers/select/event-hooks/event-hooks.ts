@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -11,7 +10,7 @@ setOptions({
   selector: 'app-select-event-hooks',
   templateUrl: './event-hooks.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myData = [
@@ -79,10 +78,6 @@ export class AppComponent {
 
   onOpen(): void {
     // Your custom event handler goes here
-  }
-
-  onPosition(): void {
-    // Logic for component positioning
   }
 
   onTempChange(): void {

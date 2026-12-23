@@ -9,11 +9,13 @@
   <ng-template #header>
     <mbsc-calendar-nav></mbsc-calendar-nav>
     <div class="mds-reorder-header-filter mbsc-flex mbsc-flex-1-1">
-      <mbsc-button (click)="enableReorder()" variant="flat" class="mds-reorder-switch mds-enable" *ngIf="!isReorder">
-        Reorder resources
-      </mbsc-button>
-      <mbsc-button (click)="saveReorder()" class="mds-reorder-save mds-update" *ngIf="isReorder">Save</mbsc-button>
-      <mbsc-button (click)="cancelReorder()" class="mds-reorder-save mds-update" *ngIf="isReorder">Cancel</mbsc-button>
+      @if (!isReorder) {
+      <mbsc-button (click)="enableReorder()" variant="flat" class="mds-reorder-switch mds-enable"> Reorder resources </mbsc-button>
+      } @if (isReorder) {
+      <mbsc-button (click)="saveReorder()" class="mds-reorder-save mds-update">Save</mbsc-button>
+      } @if (isReorder) {
+      <mbsc-button (click)="cancelReorder()" class="mds-reorder-save mds-update">Cancel</mbsc-button>
+      }
       <div class="mds-reorder-header-filter-separator"></div>
     </div>
     <mbsc-calendar-prev></mbsc-calendar-prev>

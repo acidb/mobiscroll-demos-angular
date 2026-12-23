@@ -1,4 +1,12 @@
-<mbsc-eventcalendar [data]="myEvents" [view]="view" [headerTemplate]="customTemplate" [height]="calHeight">
+<mbsc-eventcalendar
+  [data]="myEvents"
+  [view]="view"
+  [headerTemplate]="customTemplate"
+  [height]="calHeight"
+  [dragToCreate]="true"
+  [dragToMove]="true"
+  [dragToResize]="true"
+>
   <ng-template #customTemplate>
     <mbsc-calendar-nav class="md-header-filter-nav"></mbsc-calendar-nav>
     <div class="quarter-year-header-picker">

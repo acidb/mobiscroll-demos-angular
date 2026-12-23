@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscModule, MbscSelect, setOptions /* localeImport */ } from '@mobiscroll/angular';
@@ -14,7 +13,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './mobile-desktop-usage.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
   @ViewChild('picker', { static: false })

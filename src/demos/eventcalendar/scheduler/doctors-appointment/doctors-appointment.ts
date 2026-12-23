@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarColor,
   MbscCalendarEvent,
@@ -31,7 +31,10 @@ const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
   imports: [CommonModule, MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   myData: MyEvent[] = [
     {
@@ -211,6 +214,7 @@ export class AppComponent implements OnInit {
       const event: MyEvent = args.event;
       event.unscheduled = false;
       this.myColors = [];
+      this.cdr.markForCheck();
     },
     onEventCreated: (args) => {
       setTimeout(() => {
@@ -218,6 +222,7 @@ export class AppComponent implements OnInit {
           message: args.event.title + ' added',
         });
         this.appointments = this.appointments.filter((item) => item.id !== args.event.id);
+        this.cdr.markForCheck();
       });
     },
     onEventCreateFailed: (args) => {
@@ -246,9 +251,11 @@ export class AppComponent implements OnInit {
           },
         },
       ];
+      this.cdr.markForCheck();
     },
     onEventDragLeave: () => {
       this.myColors = [];
+      this.cdr.markForCheck();
     },
   };
 

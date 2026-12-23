@@ -11,14 +11,15 @@
   <ng-template #headerTemp>
     <mbsc-calendar-nav></mbsc-calendar-nav>
     <div class="mbsc-flex mbsc-flex-1-0 mbsc-justify-content-end">
+      @for (st of shiftTimes; track st) {
       <mbsc-checkbox
-        *ngFor="let st of shiftTimes;"
         [(ngModel)]="st.checked"
         [label]="st.name"
         [disabled]="st.disabled"
         (change)="checkboxChange()"
         theme="material"
       ></mbsc-checkbox>
+      }
     </div>
     <mbsc-select [data]="views" inputStyle="box" [(ngModel)]="viewType" (onChange)="viewChange($event)"></mbsc-select>
     <mbsc-calendar-prev></mbsc-calendar-prev>
@@ -27,29 +28,34 @@
   </ng-template>
   <ng-template #resourceTemp let-resource>
     <div [ngClass]="{'md-shift-resource ': resource.children}" [ngStyle]="{color: resource.children ? resource.children[0].color : ''}">
-      <span *ngIf="resource.children" class="md-shift-resource-icon" [innerHTML]="resource.icon"></span> {{resource.name}}
+      @if (resource.children) {
+      <span class="md-shift-resource-icon" [innerHTML]="resource.icon"></span>
+      } {{resource.name}}
     </div>
   </ng-template>
   <ng-template #slotTemp let-args>
-    <div class="md-shift-header" *ngIf="formatMyDate(args.date) as date">
-      <div class="md-shift-name" *ngIf="getShiftsNrs(date, args.slot.id) as shiftList">
+    @if (formatMyDate(args.date); as date) {
+    <div class="md-shift-header">
+      @if (getShiftsNrs(date, args.slot.id); as shiftList) {
+      <div class="md-shift-name">
         {{args.slot.name}}
         <span class="md-shift-time">{{args.slot.time}}</span>
       </div>
-      <ng-container *ngIf="getShiftsNrs(date, args.slot.id).length > 0">
-        <div [class]="'md-shift-counts-'  + date + '-' + args.slot.id">
-          <ng-container *ngFor="let shift of getShiftsNrs(date, args.slot.id); let i = index">
-            <div *ngIf="shift" class="md-shift-count">
-              <span class="md-shift-icon" [innerHTML]="resources[i].icon"></span>
-              <span [class]="'md-shift-nr md-shift-nr-' + date + '-' + args.slot.id + '-' + (i + 1)"> {{shift}} </span>
-            </div>
-            <br *ngIf="i === 3" />
-          </ng-container>
+      } @if (getShiftsNrs(date, args.slot.id).length > 0) {
+      <div [class]="'md-shift-counts-'  + date + '-' + args.slot.id">
+        @for (shift of getShiftsNrs(date, args.slot.id); track shift; let i = $index) { @if (shift) {
+        <div class="md-shift-count">
+          <span class="md-shift-icon" [innerHTML]="resources[i].icon"></span>
+          <span [class]="'md-shift-nr md-shift-nr-' + date + '-' + args.slot.id + '-' + (i + 1)"> {{shift}} </span>
         </div>
-      </ng-container>
-      <ng-container *ngIf="getShiftsNrs(date, args.slot.id).length === 0">
-        <div class="md-shift-count" [innerHTML]="empty"></div>
-      </ng-container>
+        } @if (i === 3) {
+        <br />
+        } }
+      </div>
+      } @if (getShiftsNrs(date, args.slot.id).length === 0) {
+      <div class="md-shift-count" [innerHTML]="empty"></div>
+      }
     </div>
+    }
   </ng-template>
 </mbsc-eventcalendar>

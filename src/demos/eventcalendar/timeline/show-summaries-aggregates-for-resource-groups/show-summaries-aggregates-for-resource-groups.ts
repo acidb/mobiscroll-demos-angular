@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import {
   formatDate,
@@ -27,7 +26,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './show-summaries-aggregates-for-resource-groups.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   calendarOptions: MbscEventcalendarOptions = {

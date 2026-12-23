@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscModule, Notifications, setOptions } from '@mobiscroll/angular';
 
@@ -10,7 +9,7 @@ setOptions({
   selector: 'app-forms-alert-confirm-prompt',
   templateUrl: './alert-confirm-prompt.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(public notify: Notifications) {}

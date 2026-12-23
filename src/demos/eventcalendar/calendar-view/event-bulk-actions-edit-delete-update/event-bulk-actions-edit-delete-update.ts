@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -26,12 +25,13 @@ setOptions({
   templateUrl: './event-bulk-actions-edit-delete-update.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   @ViewChild('calendar', { static: false })
@@ -130,6 +130,7 @@ export class AppComponent implements OnInit {
           });
         }
         this.confirmOpen = false;
+        this.cdr.markForCheck();
       },
     });
   }
@@ -194,6 +195,7 @@ export class AppComponent implements OnInit {
       setTimeout(() => {
         // Clear selection
         this.selectValue = null;
+        this.cdr.markForCheck();
       });
     },
   };
@@ -221,6 +223,7 @@ export class AppComponent implements OnInit {
   ngOnInit(): void {
     this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/events/?vers=5', 'callback').subscribe((resp) => {
       this.myEvents = resp;
+      this.cdr.markForCheck();
     });
   }
 }

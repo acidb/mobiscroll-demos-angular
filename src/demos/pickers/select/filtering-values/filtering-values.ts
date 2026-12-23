@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MbscModule, MbscSelectOptions, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -12,7 +11,7 @@ setOptions({
   selector: 'app-select-filtering-values',
   templateUrl: './filtering-values.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
   names = [
@@ -87,7 +86,10 @@ export class AppComponent implements OnInit {
     },
   };
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.remoteFiltering('');
@@ -100,6 +102,7 @@ export class AppComponent implements OnInit {
         airports.push({ text: item.name, value: item.code });
       }
       this.remoteData = airports;
+      this.cdr.markForCheck();
     });
   }
 }

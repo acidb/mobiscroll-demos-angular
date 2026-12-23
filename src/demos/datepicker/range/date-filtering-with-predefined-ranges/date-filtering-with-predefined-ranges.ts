@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { AfterViewInit, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -33,9 +32,11 @@ const endDate = dyndatetime('y,m,d+6');
   encapsulation: ViewEncapsulation.None,
   templateUrl: './date-filtering-with-predefined-ranges.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit, AfterViewInit {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
 
@@ -205,6 +206,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   ngAfterViewInit(): void {
     setTimeout(() => {
       this.inputElm = this.input.nativeElement;
+      this.cdr.markForCheck();
     });
   }
 }

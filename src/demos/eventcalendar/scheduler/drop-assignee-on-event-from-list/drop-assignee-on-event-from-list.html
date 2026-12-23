@@ -4,24 +4,18 @@
       <div class="mbsc-col-sm-3 mbsc-flex-col mds-drop-on-events-sidebar">
         <div class="mbsc-form-group-title">Team Members</div>
         <div class="mds-drop-on-events-employee-list mbsc-flex">
-          <div
-            *ngFor="let emp of employees"
-            mbsc-draggable
-            [dragData]="emp"
-            class="mds-drop-on-events-employee-item mbsc-flex"
-            (pointerdown)="onEmployeePointerDown()"
-          >
+          @for (emp of employees; track emp) {
+          <div mbsc-draggable [dragData]="emp" class="mds-drop-on-events-employee-item mbsc-flex" (pointerdown)="onEmployeePointerDown()">
             <div class="mds-drop-on-events-employee-avatar mbsc-flex" [ngStyle]="{ background: emp.color }">{{ emp.avatar }}</div>
             <div class="mds-drop-on-events-employee-info mbsc-flex">
               <div class="mds-drop-on-events-employee-name">{{ emp.name }}</div>
               <div class="mds-drop-on-events-employee-count">
-                <ng-container *ngIf="getAssignmentCount(emp.id) > 0; else noAssignment">
-                  {{ getAssignmentCount(emp.id) }} meeting{{ getAssignmentCount(emp.id) > 1 ? 's' : '' }}
-                </ng-container>
-                <ng-template #noAssignment>No assignments</ng-template>
+                @if (getAssignmentCount(emp.id) > 0) { {{ getAssignmentCount(emp.id) }} meeting{{ getAssignmentCount(emp.id) > 1 ? 's' : ''
+                }} } @else { No assignments }
               </div>
             </div>
           </div>
+          }
         </div>
       </div>
       <div class="mbsc-col-sm-9 mds-drop-on-events-calendar-wrapper">
@@ -53,9 +47,10 @@
       <div class="mds-drop-on-events-event-title">{{ data.title }}</div>
       <div class="mds-drop-on-events-event-time">{{ data.start }} - {{ data.end }}</div>
     </div>
-    <div class="mds-drop-on-events-event-attendees mbsc-flex" *ngIf="data.original.attendees?.length > 0">
+    @if (data.original.attendees?.length > 0) {
+    <div class="mds-drop-on-events-event-attendees mbsc-flex">
+      @for (att of data.original.attendees; track att) {
       <span
-        *ngFor="let att of data.original.attendees"
         class="mds-drop-on-events-attendee-chip"
         [ngStyle]="{ background: att.color }"
         [title]="att.name + ' (click to remove)'"
@@ -64,7 +59,9 @@
         {{ att.avatar }}
         <span class="mds-drop-on-events-attendee-remove">&times;</span>
       </span>
+      }
     </div>
+    }
     <div class="mds-drop-on-events-event-drop-hint">Drop people to assign</div>
   </mbsc-dropcontainer>
 </ng-template>

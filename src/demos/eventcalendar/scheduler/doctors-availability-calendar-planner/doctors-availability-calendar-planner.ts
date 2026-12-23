@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
@@ -22,7 +21,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(private notify: Notifications) {}

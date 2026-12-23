@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -43,10 +42,13 @@ interface MyResource extends MbscResource {
   encapsulation: ViewEncapsulation.None,
   templateUrl: './dynamic-calculation-resource-sort.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   myEvents: MyEvent[] = [
     {
@@ -394,8 +396,10 @@ export class AppComponent {
           setTimeout(() => {
             resource.cssClass = '';
             this.myResources = [...this.myResources];
+            this.cdr.markForCheck();
           }, 1000);
         }
+        this.cdr.markForCheck();
       },
     });
   }
@@ -419,6 +423,7 @@ export class AppComponent {
     setTimeout(() => {
       this.calcMetrics();
       this.sortResources();
+      this.cdr.markForCheck();
     });
   }
 
@@ -426,6 +431,7 @@ export class AppComponent {
     setTimeout(() => {
       this.calcMetrics();
       this.delayedSort(args.event);
+      this.cdr.markForCheck();
     });
   }
 
@@ -433,6 +439,7 @@ export class AppComponent {
     setTimeout(() => {
       this.calcMetrics();
       this.delayedSort(args.event);
+      this.cdr.markForCheck();
     });
   }
 
@@ -453,6 +460,7 @@ export class AppComponent {
     setTimeout(() => {
       this.calcMetrics();
       this.delayedSort(args.event);
+      this.cdr.markForCheck();
     });
   }
 

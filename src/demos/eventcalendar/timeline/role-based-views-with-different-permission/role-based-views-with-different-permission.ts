@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { afterNextRender, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarView,
@@ -21,10 +20,17 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './role-based-views-with-different-permission.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private notify: Notifications) {}
+  constructor(private notify: Notifications) {
+    // Toasts need the DOM, so the login message is only shown in the browser (not during SSR)
+    afterNextRender(() => {
+      this.notify.toast({
+        message: this.loginMessage,
+      });
+    });
+  }
 
   user = { id: 2, name: 'Willis Cane', role: 'limited' };
 
@@ -33,6 +39,7 @@ export class AppComponent implements OnInit {
   user = { id: 'manager', name: 'Project Manager', role: 'full' }; */
 
   editEvents = false;
+  loginMessage = '';
   defaultColor = '';
 
   myView: MbscEventcalendarView = {
@@ -160,9 +167,7 @@ export class AppComponent implements OnInit {
         task.color = '#af2ec3';
       }
 
-      this.notify.toast({
-        message: 'Client with read-only access logged in',
-      });
+      this.loginMessage = 'Client with read-only access logged in';
     } else if (this.user.role === 'limited') {
       this.defaultColor = '#af2424';
       for (const task of newTasks) {
@@ -180,14 +185,10 @@ export class AppComponent implements OnInit {
         }
       }
 
-      this.notify.toast({
-        message: 'User ' + this.user.name + ' with limited access logged in',
-      });
+      this.loginMessage = 'User ' + this.user.name + ' with limited access logged in';
     } else {
       this.defaultColor = '';
-      this.notify.toast({
-        message: 'User with full access logged in',
-      });
+      this.loginMessage = 'User with full access logged in';
     }
 
     this.myEvents = newTasks;

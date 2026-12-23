@@ -12,16 +12,12 @@
     >
       <div class="mbsc-form-group-title">Unscheduled appointments</div>
 
-      <div
-        mbsc-draggable
-        *ngFor="let task of appointments"
-        [dragData]="task"
-        class="docs-appointment-task"
-        [ngStyle]="{ background: task.color }"
-      >
+      @for (task of appointments; track task) {
+      <div mbsc-draggable [dragData]="task" class="docs-appointment-task" [ngStyle]="{ background: task.color }">
         <div>{{ task.title }} - {{ task.job }}</div>
         <div>{{ getHours(task) }}</div>
       </div>
+      }
     </mbsc-dropcontainer>
   </div>
 </div>

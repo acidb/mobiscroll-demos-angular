@@ -1,13 +1,26 @@
 <mbsc-page>
-  <input mbsc-datepicker [controls]="['calendar']" placeholder="Please Select..." />
+  <div class="mbsc-padding">
+    <label>
+      External input
+      <input mbsc-datepicker [controls]="['calendar']" placeholder="Please select..." />
+    </label>
+  </div>
 
-  <mbsc-datepicker
-    [controls]="['calendar']"
-    label="Calendar"
-    inputStyle="outline"
-    labelStyle="stacked"
-    placeholder="Please Select..."
-  ></mbsc-datepicker>
+  <mbsc-segmented-group [(ngModel)]="pickerStyle">
+    <mbsc-segmented value="standard">Standard</mbsc-segmented>
+    <mbsc-segmented value="outline">Outline</mbsc-segmented>
+    <mbsc-segmented value="box">Box</mbsc-segmented>
+  </mbsc-segmented-group>
 
-  <mbsc-datepicker display="inline"></mbsc-datepicker>
+  <div>
+    <mbsc-datepicker
+      [controls]="['calendar']"
+      label="Calendar"
+      [inputStyle]="pickerStyle === 'standard' ? 'underline' : pickerStyle"
+      labelStyle="stacked"
+      placeholder="Please select..."
+    ></mbsc-datepicker>
+
+    <mbsc-datepicker display="inline" [inlineStyle]="pickerStyle"></mbsc-datepicker>
+  </div>
 </mbsc-page>

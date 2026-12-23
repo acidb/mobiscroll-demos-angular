@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   formatDate,
@@ -22,7 +21,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './show-cell-summary-on-hover.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   @ViewChild('tooltip', { static: false })

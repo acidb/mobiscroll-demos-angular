@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   formatDate,
   MbscCalendarEvent,
@@ -29,10 +28,13 @@ interface MyResource extends MbscResource {
   encapsulation: ViewEncapsulation.None,
   templateUrl: './timeline-resource-details-side-panel-footer.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('myCalendar', { static: false })
   myCalendar!: MbscEventcalendar;
@@ -162,6 +164,7 @@ export class AppComponent implements OnInit {
       });
       this.totalRevenue = this.myResources.reduce((total, resource) => total + resource.revenue!, 0);
       this.sortResources();
+      this.cdr.markForCheck();
     }, 0);
   }
 
@@ -169,6 +172,7 @@ export class AppComponent implements OnInit {
     this.http.jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/multiday-events/', 'callback').subscribe((resp) => {
       this.myEvents = resp;
       this.refreshData();
+      this.cdr.markForCheck();
     });
   }
 }

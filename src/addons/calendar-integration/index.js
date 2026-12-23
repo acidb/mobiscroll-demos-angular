@@ -1,4 +1,8 @@
 function showAlert() {
+  // The `alert` function is not available during server-side rendering
+  if (typeof alert === 'undefined') {
+    return;
+  }
   alert(
     'The calendar integration add-on is not available with the trial.' +
       ' It might be included with your license or as an add-on,' +

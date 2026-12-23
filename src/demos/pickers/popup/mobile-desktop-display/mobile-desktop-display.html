@@ -6,6 +6,8 @@
       <mbsc-button (click)="openTop()">Try top display mode</mbsc-button>
       <mbsc-button (click)="openCenter()">Try center display mode</mbsc-button>
       <mbsc-button (click)="openBottom()">Try bottom display mode</mbsc-button>
+      <mbsc-button (click)="openLeft()">Try left display mode</mbsc-button>
+      <mbsc-button (click)="openRight()">Try right display mode</mbsc-button>
     </div>
   </div>
 
@@ -34,6 +36,22 @@
   </mbsc-popup>
 
   <mbsc-popup #popupBottom [options]="bottomOptions">
+    <div class="mbsc-align-center mbsc-padding">
+      <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" alt="logo" />
+      <h4>Welcome to our website!</h4>
+      <p>Have fun navigating through the demos.</p>
+    </div>
+  </mbsc-popup>
+
+  <mbsc-popup #popupLeft [options]="leftOptions">
+    <div class="mbsc-align-center mbsc-padding">
+      <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" alt="logo" />
+      <h4>Welcome to our website!</h4>
+      <p>Have fun navigating through the demos.</p>
+    </div>
+  </mbsc-popup>
+
+  <mbsc-popup #popupRight [options]="rightOptions">
     <div class="mbsc-align-center mbsc-padding">
       <img src="https://img.mobiscroll.com/demos/logo-noshadow.jpg" alt="logo" />
       <h4>Welcome to our website!</h4>

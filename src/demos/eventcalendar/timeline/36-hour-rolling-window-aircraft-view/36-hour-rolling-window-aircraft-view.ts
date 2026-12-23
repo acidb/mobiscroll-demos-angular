@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
   dayjsTimezone,
@@ -26,7 +25,7 @@ dayjsTimezone.dayjs = dayjs;
 @Component({
   selector: 'app-36-hour-rolling-window-aircraft-view',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
   templateUrl: './36-hour-rolling-window-aircraft-view.html',
   styleUrls: ['./36-hour-rolling-window-aircraft-view.css'],
 })

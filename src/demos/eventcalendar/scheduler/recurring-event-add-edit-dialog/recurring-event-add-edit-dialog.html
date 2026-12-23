@@ -20,27 +20,30 @@
     <mbsc-select [(ngModel)]="selectedRepeat" [data]="repeatData" label="Repeats" [responsive]="selectResponsive"></mbsc-select>
   </div>
 
-  <div *ngIf="selectedRepeat === 'custom' || selectedRepeat === 'custom-value'">
+  @if (selectedRepeat === 'custom' || selectedRepeat === 'custom-value') {
+  <div>
     <mbsc-segmented-group [(ngModel)]="repeatType">
       <mbsc-segmented value="daily">Daily</mbsc-segmented>
       <mbsc-segmented value="weekly">Weekly</mbsc-segmented>
       <mbsc-segmented value="monthly">Monthly</mbsc-segmented>
       <mbsc-segmented value="yearly">Yearly</mbsc-segmented>
     </mbsc-segmented-group>
-
     <div class="md-recurrence-options">
       <span>Repeat every</span>
       <span class="md-recurrence-input md-recurrence-input-nr">
         <mbsc-input [(ngModel)]="repeatNr" inputStyle="outline"></mbsc-input>
       </span>
-      <span *ngIf="repeatType === 'daily'">day(s)</span>
-      <span *ngIf="repeatType === 'monthly'">
+      @if (repeatType === 'daily') {
+      <span>day(s)</span>
+      } @if (repeatType === 'monthly') {
+      <span>
         month(s) on day
         <span class="md-recurrence-input md-recurrence-input-nr">
           <mbsc-select [(ngModel)]="monthlyDay" [data]="monthlyDays" inputStyle="outline"></mbsc-select>
         </span>
       </span>
-      <span *ngIf="repeatType === 'yearly'">
+      } @if (repeatType === 'yearly') {
+      <span>
         year(s) <br />on day
         <span class="md-recurrence-input md-recurrence-input-nr">
           <mbsc-select [(ngModel)]="yearlyDay" [data]="yearlyDays" inputStyle="outline"></mbsc-select>
@@ -50,20 +53,18 @@
           <mbsc-select [(ngModel)]="selectedMonth" [data]="months" inputStyle="outline" (onChange)="monthChange($event)"></mbsc-select>
         </span>
       </span>
-
-      <p *ngIf="repeatType === 'daily'" class="md-recurrence-desc">
-        The event will be repeated every day or every x days, depending on the value
-      </p>
-      <p *ngIf="repeatType === 'weekly'" class="md-recurrence-desc">The event will be repeated every x weeks on specific weekdays</p>
-      <p *ngIf="repeatType === 'monthly'" class="md-recurrence-desc">
-        The event will be repeated every x month on specific day of the month
-      </p>
-      <p *ngIf="repeatType === 'yearly'" class="md-recurrence-desc">
-        The event will be repeated every x years on specific day of a specific month
-      </p>
+      } @if (repeatType === 'daily') {
+      <p class="md-recurrence-desc">The event will be repeated every day or every x days, depending on the value</p>
+      } @if (repeatType === 'weekly') {
+      <p class="md-recurrence-desc">The event will be repeated every x weeks on specific weekdays</p>
+      } @if (repeatType === 'monthly') {
+      <p class="md-recurrence-desc">The event will be repeated every x month on specific day of the month</p>
+      } @if (repeatType === 'yearly') {
+      <p class="md-recurrence-desc">The event will be repeated every x years on specific day of a specific month</p>
+      }
     </div>
-
-    <mbsc-segmented-group *ngIf="repeatType === 'weekly'" [(ngModel)]="weekDays" select="multiple">
+    @if (repeatType === 'weekly') {
+    <mbsc-segmented-group [(ngModel)]="weekDays" select="multiple">
       <mbsc-segmented value="SU">Sun</mbsc-segmented>
       <mbsc-segmented value="MO">Mon</mbsc-segmented>
       <mbsc-segmented value="TU">Tue</mbsc-segmented>
@@ -72,9 +73,8 @@
       <mbsc-segmented value="FR">Fri</mbsc-segmented>
       <mbsc-segmented value="SA">Sat</mbsc-segmented>
     </mbsc-segmented-group>
-
+    }
     <div class="md-recurrence-ends">Ends</div>
-
     <div class="mbsc-form-group">
       <mbsc-radio-group [(ngModel)]="condition">
         <mbsc-radio label="Never" position="start" description="The event will repeat indefinitely" value="never"> </mbsc-radio>
@@ -111,10 +111,11 @@
       </mbsc-radio-group>
     </div>
   </div>
-
-  <div *ngIf="isEdit" class="mbsc-button-group">
+  } @if (isEdit) {
+  <div class="mbsc-button-group">
     <mbsc-button class="mbsc-button-block" color="danger" variant="outline" (click)="onDeleteClick()">Delete event</mbsc-button>
   </div>
+  }
 </mbsc-popup>
 
 <mbsc-popup [options]="editModePopupOptions" #recurringEditModePopup>

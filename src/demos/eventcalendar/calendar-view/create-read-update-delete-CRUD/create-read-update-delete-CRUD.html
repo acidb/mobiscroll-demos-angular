@@ -47,7 +47,8 @@
       <mbsc-input #startInput label="Starts"></mbsc-input>
       <mbsc-input #endInput label="Ends"></mbsc-input>
 
-      <mbsc-dropdown [(ngModel)]="eventBuffer" label="Travel time" *ngIf="!eventAllDay">
+      @if (!eventAllDay) {
+      <mbsc-dropdown [(ngModel)]="eventBuffer" label="Travel time">
         <option value="0">None</option>
         <option value="5">5 minutes</option>
         <option value="15">15 minutes</option>
@@ -56,6 +57,7 @@
         <option value="90">1.5 hours</option>
         <option value="120">2 hours</option>
       </mbsc-dropdown>
+      }
     </div>
 
     <div class="mbsc-flex mds-crud-event-color-cont" (click)="handleEventColorClick($event)">
@@ -68,11 +70,13 @@
       <mbsc-segmented value="free">Show as free</mbsc-segmented>
     </mbsc-segmented-group>
 
-    <div *ngIf="isEdit" class="mbsc-button-group">
+    @if (isEdit) {
+    <div class="mbsc-button-group">
       <mbsc-button class="mbsc-button-block" color="danger" variant="outline" (click)="handleDeleteButtonClick()"
         >Delete event
       </mbsc-button>
     </div>
+    }
   </div>
 </mbsc-popup>
 
@@ -87,27 +91,33 @@
   [responsive]="colorPickerResponsive"
 >
   <div class="mbsc-flex mds-crud-color-row">
-    <div *ngFor="let color of colors;let i=index">
+    @for (color of colors; track color; let i = $index) {
+    <div>
+      @if (i<5) {
       <div
-        *ngIf="i<5"
         [class]="'mds-crud-color-value' + (eventColor === color ? ' mds-crud-color-value-selected' : '')"
         [attr.data-value]="color"
         (click)="handleColorChange($event)"
       >
         <div class="mds-crud-color mbsc-icon mbsc-font-icon mbsc-icon-material-check" [ngStyle]="{background: color}"></div>
       </div>
+      }
     </div>
+    }
   </div>
   <div class="mbsc-flex mds-crud-color-row">
-    <div *ngFor="let color of colors;let i=index">
+    @for (color of colors; track color; let i = $index) {
+    <div>
+      @if (i>=5) {
       <div
-        *ngIf="i>=5"
         [class]="'mds-crud-color-value' + (eventColor === color ? ' mds-crud-color-value-selected' : '')"
         [attr.data-value]="color"
         (click)="handleColorChange($event)"
       >
         <div class="mds-crud-color mbsc-icon mbsc-font-icon mbsc-icon-material-check" [ngStyle]="{background: color}"></div>
       </div>
+      }
     </div>
+    }
   </div>
 </mbsc-popup>

@@ -10,7 +10,9 @@
 <ng-template #customResourceTemplate let-resource>
   <div>
     <div class="mds-progress-employee-name">{{resource.name}}</div>
-    <div *ngIf="resource.title" class="mds-progress-employee-title">{{resource.title}}</div>
+    @if (resource.title) {
+    <div class="mds-progress-employee-title">{{resource.title}}</div>
+    }
   </div>
 </ng-template>
 

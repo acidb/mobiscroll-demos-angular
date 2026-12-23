@@ -7,32 +7,23 @@
           <div class="mds-drag-drop-sort-container mbsc-flex-col mbsc-flex-1-0">
             <div class="mbsc-txt-muted mds-third-party-list-title">Event list</div>
             <mbsc-dropcontainer (onItemDrop)="onItemDrop($event)">
-              <div
-                mbsc-draggable
-                *ngFor="let task of myDraggableTasks"
-                class="mds-drag-drop-sort-task"
-                [style.background]="task.color"
-                [dragData]="task"
-              >
+              @for (task of myDraggableTasks; track task) {
+              <div mbsc-draggable class="mds-drag-drop-sort-task" [style.background]="task.color" [dragData]="task">
                 <div>{{task.title}}</div>
                 <div>{{getHours(task)}}</div>
               </div>
+              }
             </mbsc-dropcontainer>
           </div>
         </div>
         <div class="mbsc-col-sm-6 mbsc-flex-col">
           <div class="mds-drag-drop-sort-container mbsc-flex-col mbsc-flex-1-0">
             <div class="mds-third-party-list-title mbsc-txt-muted">Resource list</div>
-            <div
-              mbsc-draggable
-              *ngFor="let res of myDraggableResources"
-              class="mds-drag-drop-sort-task"
-              [style.background]="'#80808099'"
-              [dragData]="res"
-              type="resource"
-            >
+            @for (res of myDraggableResources; track res) {
+            <div mbsc-draggable class="mds-drag-drop-sort-task" [style.background]="'#80808099'" [dragData]="res" type="resource">
               <div>{{res.name}}</div>
             </div>
+            }
           </div>
         </div>
       </div>
@@ -42,15 +33,12 @@
           <div class="mds-drag-drop-sort-container mbsc-flex-col mbsc-flex-1-0">
             <div class="mds-third-party-list-title mbsc-txt-muted">Event list</div>
             <div class="mbsc-flex-col mbsc-flex-1-0" #demoSortableTaskList>
-              <div
-                *ngFor="let task of mySortableTasks"
-                class="mds-drag-drop-sort-task"
-                [style.background]="task.color"
-                [attr.data-drag-data]="getTaskDragData(task)"
-              >
+              @for (task of mySortableTasks; track task) {
+              <div class="mds-drag-drop-sort-task" [style.background]="task.color" [attr.data-drag-data]="getTaskDragData(task)">
                 <div>{{task.title}}</div>
                 <div>{{getHours(task)}}</div>
               </div>
+              }
             </div>
           </div>
         </div>
@@ -58,8 +46,8 @@
           <div class="mds-drag-drop-sort-container mbsc-flex-col mbsc-flex-1-0">
             <div class="mds-third-party-list-title mbsc-txt-muted">Resource list</div>
             <div class="mbsc-flex-col mbsc-flex-1-0" #demoSortableResourceList>
+              @for (res of mySortableResources; track res) {
               <div
-                *ngFor="let res of mySortableResources"
                 class="mds-drag-drop-sort-task"
                 [style.background]="'#80808099'"
                 [attr.data-drag-data]="getResourceDragData(res)"
@@ -67,6 +55,7 @@
               >
                 <div>{{res.name}}</div>
               </div>
+              }
             </div>
           </div>
         </div>
@@ -77,15 +66,12 @@
           <div class="mds-drag-drop-sort-container mbsc-flex-col mbsc-flex-1-0">
             <div class="mds-third-party-list-title mbsc-txt-muted">Event list</div>
             <div class="mbsc-flex-col mbsc-flex-1-0" #demoDragulaTaskList>
-              <div
-                *ngFor="let task of myDragulaTasks"
-                class="mds-drag-drop-sort-task"
-                [style.background]="task.color"
-                [attr.data-drag-data]="getTaskDragData(task)"
-              >
+              @for (task of myDragulaTasks; track task) {
+              <div class="mds-drag-drop-sort-task" [style.background]="task.color" [attr.data-drag-data]="getTaskDragData(task)">
                 <div>{{task.title}}</div>
                 <div>{{getHours(task)}}</div>
               </div>
+              }
             </div>
           </div>
         </div>
@@ -93,8 +79,8 @@
           <div class="mds-drag-drop-sort-container mbsc-flex-col mbsc-flex-1-0">
             <div class="mds-third-party-list-title mbsc-txt-muted">Resource list</div>
             <div class="mbsc-flex-col mbsc-flex-1-0" #demoDragulaResourceList>
+              @for (res of myDragulaResources; track res) {
               <div
-                *ngFor="let res of myDragulaResources"
                 class="mds-drag-drop-sort-task"
                 [style.background]="'#80808099'"
                 [attr.data-drag-data]="getResourceDragData(res)"
@@ -102,6 +88,7 @@
               >
                 <div>{{res.name}}</div>
               </div>
+              }
             </div>
           </div>
         </div>

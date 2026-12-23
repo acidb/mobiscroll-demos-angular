@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarView,
@@ -23,12 +22,13 @@ setOptions({
   templateUrl: './load-resources-on-demand.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   constructor(
     private http: HttpClient,
     private notify: Notifications,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   myResources: MbscResource[] = [
@@ -185,6 +185,7 @@ export class AppComponent {
         this.notify.toast({
           message: 'Resources loaded',
         });
+        this.cdr.markForCheck();
       });
     }
   }

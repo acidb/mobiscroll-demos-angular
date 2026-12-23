@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -12,7 +11,7 @@ setOptions({
   selector: 'app-select-data-sources',
   templateUrl: './data-sources.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
   myData = [
@@ -56,11 +55,15 @@ export class AppComponent implements OnInit {
 
   remoteData: any;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.http.get('https://trial.mobiscroll.com/content/languages.json').subscribe((resp: any) => {
       this.remoteData = resp;
+      this.cdr.markForCheck();
     });
   }
 }

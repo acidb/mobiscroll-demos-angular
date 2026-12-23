@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -12,6 +11,6 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './desktop.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {}

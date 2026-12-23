@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscCalendarEvent, MbscEventcalendarView, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import moment from 'moment';
@@ -12,7 +11,7 @@ setOptions({
   selector: 'app-scheduler-date-object-iso-8601-moment',
   templateUrl: './date-object-ISO-8601-moment.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myView: MbscEventcalendarView = { scheduler: { type: 'week' } };

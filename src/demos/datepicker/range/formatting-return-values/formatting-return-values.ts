@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
@@ -16,7 +15,7 @@ const currentTime: any = [dyndatetime('y,m,d,h'), dyndatetime('y,m,d,h+2')];
   selector: 'app-range-formatting-return-values',
   templateUrl: './formatting-return-values.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
   rangeValue: any = currentWeek;

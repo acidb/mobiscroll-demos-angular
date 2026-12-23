@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewEncapsulation } from '@angular/core';
 import { MbscCalendarCellData, MbscCalendarEvent, MbscEventcalendarView, MbscModule, Notifications, setOptions } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
@@ -14,7 +13,7 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './dynamic-cell-content-template.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
   providers: [Notifications],
 })
 export class AppComponent {

@@ -16,7 +16,8 @@
     class="md-drag-drop-bw-inst-second"
   >
     <ng-template #myResourceTemplate let-resource>
-      <div *ngIf="!resource.children; else elseBlock" class="mbsc-flex mbsc-align-items-center mbsc-justify-content-start">
+      @if (!resource.children) {
+      <div class="mbsc-flex mbsc-align-items-center mbsc-justify-content-start">
         <img class="md-drag-drop-bw-inst-avatar" [attr.alt]="resource.name" [src]="resource.img" />
         <div class="md-drag-drop-bw-inst-details mbsc-flex-col mbsc-flex-1-0">
           <div class="md-drag-drop-bw-inst-name">{{ resource.name }}</div>
@@ -26,7 +27,7 @@
           </div>
         </div>
       </div>
-      <ng-template #elseBlock>{{ resource.name }}</ng-template>
+      } @else { {{ resource.name }} }
     </ng-template>
   </mbsc-eventcalendar>
 </div>

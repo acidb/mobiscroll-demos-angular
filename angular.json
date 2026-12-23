@@ -13,7 +13,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "allowedCommonJsDependencies": ["dayjs", "dragula", "moment", "moment-timezone"],
+            "allowedCommonJsDependencies": ["contra", "crossvent", "dayjs", "dragula", "moment", "moment-timezone"],
             "outputPath": "dist/mobiscroll-demos-angular",
             "index": "src/index.html",
             "browser": "src/main.ts",
@@ -23,9 +23,12 @@
             "styles": ["./node_modules/@mobiscroll/angular/dist/css/mobiscroll.min.css", "src/styles.css"],
             "scripts": [],
             "server": "src/main.server.ts",
-            "prerender": false,
+            "outputMode": "server",
             "ssr": {
               "entry": "server.ts"
+            },
+            "security": {
+              "allowedHosts": ["localhost", "127.0.0.1"]
             }
           },
           "configurations": {
@@ -47,9 +50,14 @@
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true,
-              "ssr": false,
-              "prerender": false
+              "sourceMap": true
+            },
+            "testing": {
+              "aot": false,
+              "optimization": false,
+              "extractLicenses": false,
+              "styles": ["src/styles.css"],
+              "polyfills": ["zone.js", "zone.js/testing"]
             }
           },
           "defaultConfiguration": "production"
@@ -73,19 +81,18 @@
           }
         },
         "test": {
-          "builder": "@angular/build:karma",
+          "builder": "@angular/build:unit-test",
           "options": {
-            "polyfills": ["zone.js", "zone.js/testing"],
             "tsConfig": "tsconfig.spec.json",
-            "assets": ["src/favicon.ico", "src/assets"],
-            "styles": ["src/styles.css"],
-            "scripts": []
+            "buildTarget": ":build:testing",
+            "runner": "vitest"
           }
         },
         "lint": {
           "builder": "@angular-eslint/builder:lint",
           "options": {
-            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+            "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"],
+            "maxWarnings": 0
           }
         }
       }

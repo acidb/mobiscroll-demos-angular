@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -28,14 +27,17 @@ setOptions({
   templateUrl: './truck-transport-planning-and-dispatch.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('calendar') calendarRef!: MbscEventcalendar;
   @ViewChild('filterPopup') filterPopupRef!: MbscPopup;
   @ViewChild('rangePopup') rangePopupRef!: MbscPopup;
 
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   myResources: MbscResource[] = [
     {
@@ -1268,6 +1270,7 @@ export class AppComponent implements OnInit, OnDestroy {
 
     setTimeout(() => {
       this.calendarInvalid = [...this.myInvalids, ...this.maintenanceInvalids];
+      this.cdr.markForCheck();
     });
 
     return validIds.length > 0 ? validIds[0] : null;
@@ -1288,6 +1291,7 @@ export class AppComponent implements OnInit, OnDestroy {
     setTimeout(() => {
       this.calendarData = this.getStatusFilteredEvents();
       this.calendarInvalid = [...this.myInvalids, ...this.maintenanceInvalids];
+      this.cdr.markForCheck();
     });
   }
 
@@ -1331,6 +1335,7 @@ export class AppComponent implements OnInit, OnDestroy {
     clearTimeout(this.searchTimeout);
     this.searchTimeout = setTimeout(() => {
       this.filteredResources = this.computeFilteredResources();
+      this.cdr.markForCheck();
     }, 300);
   }
 
@@ -1411,6 +1416,7 @@ export class AppComponent implements OnInit, OnDestroy {
       setTimeout(() => {
         this.visibleJobs = this.visibleJobs.filter((j) => j.id !== args.event.id);
         this.jobListItems = this.jobListItems.filter((item) => item.type !== 'job' || item.job.id !== args.event.id);
+        this.cdr.markForCheck();
       });
     }
     this.showToast(args.event.from + ' → ' + args.event.to + ' added');
@@ -1424,6 +1430,7 @@ export class AppComponent implements OnInit, OnDestroy {
         setTimeout(() => {
           this.visibleJobs = this.visibleJobs.filter((j) => j.id !== args.event.id);
           this.jobListItems = this.jobListItems.filter((item) => item.type !== 'job' || item.job.id !== args.event.id);
+          this.cdr.markForCheck();
         });
       }
       setTimeout(() => this.calendarRef?.navigateToEvent({ start: draggedEvent.start, resource: draggedEvent.resource }));

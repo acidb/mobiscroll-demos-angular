@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -25,7 +25,7 @@ setOptions({
 });
 
 @Component({
-  selector: 'app-eventcalendar-create-read-update-delete-crud',
+  selector: 'app-timeline-create-read-update-delete-crud',
   styleUrl: './create-read-update-delete-CRUD.css',
   encapsulation: ViewEncapsulation.None,
   templateUrl: './create-read-update-delete-CRUD.html',
@@ -34,7 +34,10 @@ setOptions({
   imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('calendar', { static: false })
   calendar!: MbscEventcalendar;
@@ -267,6 +270,7 @@ export class AppComponent {
   handleEventCreated(args: MbscEventCreatedEvent): void {
     setTimeout(() => {
       this.createAddPopup(args.event, args.target!, args.resourceObj!.color);
+      this.cdr.markForCheck();
     });
   }
 
@@ -275,6 +279,7 @@ export class AppComponent {
       button: {
         action: () => {
           this.myEvents = [...this.myEvents, this.editedEvent!];
+          this.cdr.markForCheck();
         },
         text: 'Undo',
       },
@@ -290,6 +295,7 @@ export class AppComponent {
       button: {
         action: () => {
           this.myEvents = [...this.myEvents, this.editedEvent!];
+          this.cdr.markForCheck();
         },
         text: 'Undo',
       },

@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
   MbscCalendarEvent,
@@ -19,7 +18,7 @@ setOptions({
   selector: 'app-timeline-assign-unassign-work-orders-fixed-top-row',
   templateUrl: './assign-unassign-work-orders-fixed-top-row.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   options: MbscEventcalendarOptions = {

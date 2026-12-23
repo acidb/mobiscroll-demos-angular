@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
@@ -108,7 +107,7 @@ const subdivisions: any = {
   selector: 'app-select-linked-hierarchical-pickers',
   templateUrl: './linked-hierarchical-pickers.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   divData = [];
@@ -117,7 +116,7 @@ export class AppComponent {
   subDisabled = true;
 
   getData(region: any, division: any): any {
-    let arr = [];
+    let arr;
 
     if (division) {
       arr = subdivisions[division];

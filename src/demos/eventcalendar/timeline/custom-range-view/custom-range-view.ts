@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -23,10 +22,13 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './custom-range-view.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
   startDate!: Date;
   endDate!: Date;
   refDate!: Date;
@@ -89,6 +91,7 @@ export class AppComponent implements OnInit {
         this.rangeValue = [this.startDate, this.endDate];
         // Navigate the calendar
         this.selectedDate = this.startDate;
+        this.cdr.markForCheck();
       });
     },
   };
@@ -132,6 +135,7 @@ export class AppComponent implements OnInit {
       .jsonp<MbscCalendarEvent[]>('https://trial.mobiscroll.com/timeline-events/?vers=5', 'callback')
       .subscribe((resp: MbscCalendarEvent[]) => {
         this.myEvents = resp;
+        this.cdr.markForCheck();
       });
   }
 }

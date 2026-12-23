@@ -9,10 +9,12 @@
     [controls]="['calendar', 'time']"
   ></mbsc-datepicker>
   <div class="mbsc-padding">
-    <p *ngIf="mySelected">
+    @if (mySelected) {
+    <p>
       Selected<br />
       <code>From: {{mySelected[0]}}</code><br />
       <code>To: {{mySelected[1]}}</code>
     </p>
+    }
   </div>
 </mbsc-page>

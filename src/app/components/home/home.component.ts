@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { MbscModule } from '@mobiscroll/angular';
@@ -9,7 +8,7 @@ import { demos } from '../../demos';
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css'],
   standalone: true,
-  imports: [CommonModule, MbscModule, RouterLink],
+  imports: [MbscModule, RouterLink],
 })
 export class HomeComponent {
   demos = demos;

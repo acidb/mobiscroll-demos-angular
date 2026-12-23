@@ -4,14 +4,8 @@
       <mbsc-dropcontainer class="mbsc-col-sm-3 mds-ext-res-drop-cont mbsc-flex-col" (onItemDrop)="onItemDrop($event)">
         <div class="mds-ext-res-header">Available technicians</div>
         <div class="mds-ext-res-list">
-          <div
-            mbsc-draggable
-            *ngFor="let res of availableInstallers;"
-            class="mds-ext-res-item mbsc-font"
-            type="resource"
-            [dragData]="res"
-            #draggables
-          >
+          @for (res of availableInstallers; track res) {
+          <div mbsc-draggable class="mds-ext-res-item mbsc-font" type="resource" [dragData]="res" #draggables>
             <div class="mbsc-flex">
               <div class="mds-ext-res-avatar" [ngStyle]="{ background: res.color }">{{ res.name && res.name[0] }}</div>
               <div class="mds-ext-res-cont">
@@ -20,6 +14,7 @@
               </div>
             </div>
           </div>
+          }
         </div>
       </mbsc-dropcontainer>
       <div class="mbsc-col-sm-9 mds-ext-res-drop-calendar">
@@ -46,19 +41,17 @@
             </div>
           </ng-template>
           <ng-template #customResourceTemplate let-resource>
-            <div
-              *ngIf="resource.isParent || resource.placeholder"
-              [ngClass]="{ 'mds-ext-res-name': true, 'mds-ext-res-name-ph': resource.placeholder }"
-            >
-              {{ resource.name }}
-            </div>
-            <div *ngIf="!(resource.isParent || resource.placeholder)" class="mbsc-flex">
+            @if (resource.isParent || resource.placeholder) {
+            <div [ngClass]="{ 'mds-ext-res-name': true, 'mds-ext-res-name-ph': resource.placeholder }">{{ resource.name }}</div>
+            } @if (!(resource.isParent || resource.placeholder)) {
+            <div class="mbsc-flex">
               <div class="mds-ext-res-avatar" [ngStyle]="{ background: resource.color }">{{ resource.name[0] }}</div>
               <div class="mds-ext-res-cont">
                 <div class="mds-ext-res-name">{{ resource.name }}</div>
                 <div class="mds-ext-res-title">{{ resource["title"] }}</div>
               </div>
             </div>
+            }
           </ng-template>
         </mbsc-eventcalendar>
       </div>

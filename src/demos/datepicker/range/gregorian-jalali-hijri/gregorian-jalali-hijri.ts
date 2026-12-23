@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { hijriCalendar, jalaliCalendar, localeAr, localeEn, localeFa, MbscModule, setOptions } from '@mobiscroll/angular';
 
@@ -10,7 +9,7 @@ setOptions({
   selector: 'app-range-gregorian-jalali-hijri',
   templateUrl: './gregorian-jalali-hijri.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   public localeEn = localeEn;

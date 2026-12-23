@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscCalendarEvent, MbscEventcalendarView, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
@@ -15,9 +14,11 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './event-listing.html',
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   view = 'month';
 
   calView: MbscEventcalendarView = {
@@ -171,6 +172,7 @@ export class AppComponent {
           };
           break;
       }
+      this.cdr.markForCheck();
     });
   }
 }

@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   MbscCalendarEvent,
@@ -40,7 +40,10 @@ const disabledMenu = [
   imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('menu', { static: false })
   menu!: any;
@@ -171,31 +174,38 @@ export class AppComponent {
       this.menuOpen = true;
     },
     onEventDeleted: (args: any) => {
-      this.deletedEvents = args.events;
+      const deleted: MbscCalendarEvent[] = args.events;
+      const calendar = this.activeCalendar;
+      const notDeleted = (ev: MbscCalendarEvent) => !deleted.some((event) => event.id === ev.id);
+
+      this.deletedEvents = deleted;
       this.action = 'delete';
+
+      if (calendar === 'first') {
+        this.firstEvents = this.firstEvents.filter(notDeleted);
+      } else {
+        this.secondEvents = this.secondEvents.filter(notDeleted);
+      }
+
       this.notify.snackbar({
         button: {
           action: () => {
-            const activeEvents = this.activeCalendar === 'first' ? this.firstEvents : this.secondEvents;
-            let eventsToUpdate = [...activeEvents];
-            for (const event of this.deletedEvents) {
-              eventsToUpdate = eventsToUpdate.filter((ev) => ev.id !== event.id);
-            }
-
-            if (this.activeCalendar === 'first') {
-              this.firstEvents = eventsToUpdate;
+            if (calendar === 'first') {
+              this.firstEvents = [...this.firstEvents.filter(notDeleted), ...deleted];
             } else {
-              this.secondEvents = eventsToUpdate;
+              this.secondEvents = [...this.secondEvents.filter(notDeleted), ...deleted];
             }
 
             this.deletedEvents = [];
+            this.cdr.markForCheck();
           },
           text: 'Undo',
         },
         duration: 3000,
-        message: 'Event' + (this.deletedEvents.length === 1 ? '' : 's') + ' deleted',
+        message: 'Event' + (deleted.length === 1 ? '' : 's') + ' deleted',
       });
       this.dummy.nativeElement.focus();
+      this.cdr.markForCheck();
     },
   };
 
@@ -268,6 +278,7 @@ export class AppComponent {
               this.notify.toast({
                 message: 'Event' + (this.selectedEvents.length === 1 ? '' : 's') + ' reverted',
               });
+              this.cdr.markForCheck();
             },
             text: 'Undo',
           },
@@ -325,6 +336,7 @@ export class AppComponent {
               this.secondEvents = eventsToUpdate;
             }
             this.deletedEvents = [];
+            this.cdr.markForCheck();
           },
           text: 'Undo',
         },
@@ -453,6 +465,7 @@ export class AppComponent {
       // Clear selection
       setTimeout(() => {
         this.selectValue = null;
+        this.cdr.markForCheck();
       });
     },
   };

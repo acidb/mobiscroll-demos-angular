@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MbscEventcalendarOptions, MbscModule, MbscPopup, Notifications, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
@@ -19,7 +19,10 @@ setOptions({
   imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
 
@@ -40,6 +43,7 @@ export class AppComponent {
     onEventCreated: (args) => {
       setTimeout(() => {
         this.fillDialog(args);
+        this.cdr.markForCheck();
       });
     },
     onEventCreateFailed: () => {

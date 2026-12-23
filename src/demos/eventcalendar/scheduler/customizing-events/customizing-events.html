@@ -18,11 +18,10 @@
 </ng-template>
 
 <ng-template #eventTemplate let-data>
-  <div *ngIf="data.allDay" [ngStyle]="{background: getCategory(data.original.category).color}" class="md-custom-event-allday-title">
-    {{data.title}}
-  </div>
+  @if (data.allDay) {
+  <div [ngStyle]="{background: getCategory(data.original.category).color}" class="md-custom-event-allday-title">{{data.title}}</div>
+  } @if (!data.allDay) {
   <div
-    *ngIf="!data.allDay"
     class="md-custom-event-cont"
     [ngStyle]="{'border-left': '5px solid ' + getCategory(data.original.category).color,background: getCategory(data.original.category).color}"
   >
@@ -35,9 +34,12 @@
         <div class="md-custom-event-time">{{data.start + ' - ' + data.end}}</div>
         <mbsc-button class="md-custom-event-btn" color="dark" variant="outline" (click)="edit()">Edit</mbsc-button>
         <div class="md-cutom-event-img-cont">
-          <img *ngFor="let p of data.original.participants" class="md-custom-event-img" alt="Participant" [src]="getParticipant(p).img" />
+          @for (p of data.original.participants; track p) {
+          <img class="md-custom-event-img" alt="Participant" [src]="getParticipant(p).img" />
+          }
         </div>
       </div>
     </div>
   </div>
+  }
 </ng-template>

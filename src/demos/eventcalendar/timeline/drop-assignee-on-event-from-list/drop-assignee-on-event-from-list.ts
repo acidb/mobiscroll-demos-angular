@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, NgZone, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarView,
@@ -35,7 +35,7 @@ interface Employee {
 export class AppComponent {
   constructor(
     private notify: Notifications,
-    private zone: NgZone,
+    private cdr: ChangeDetectorRef,
   ) {}
 
   isExternalDragging = false;
@@ -339,17 +339,15 @@ export class AppComponent {
 
   onDragStart(): void {
     const onMove = () => {
-      this.zone.run(() => {
-        this.isExternalDragging = true;
-      });
+      this.isExternalDragging = true;
       document.removeEventListener('pointermove', onMove);
+      this.cdr.markForCheck();
     };
     const onUp = () => {
-      this.zone.run(() => {
-        this.isExternalDragging = false;
-      });
+      this.isExternalDragging = false;
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
+      this.cdr.markForCheck();
     };
     document.addEventListener('pointermove', onMove);
     document.addEventListener('pointerup', onUp);
@@ -426,6 +424,7 @@ export class AppComponent {
           attendees.splice(idx, 0, removed);
           this.meetings = [...this.meetings];
           this.notify.toast({ message: 'Assignment restored', color: 'success' });
+          this.cdr.markForCheck();
         },
       },
     });

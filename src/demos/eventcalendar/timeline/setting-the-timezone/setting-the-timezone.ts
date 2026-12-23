@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import {
   dayjsTimezone,
@@ -27,7 +26,7 @@ setOptions({
   selector: 'app-timeline-setting-the-timezone',
   templateUrl: './setting-the-timezone.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   myEvents: MbscCalendarEvent[] = [

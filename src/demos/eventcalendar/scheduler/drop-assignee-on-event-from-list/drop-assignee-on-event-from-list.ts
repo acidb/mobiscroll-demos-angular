@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import {
   MbscCalendarEvent,
   MbscEventcalendarOptions,
@@ -26,7 +26,10 @@ setOptions({
   imports: [CommonModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   rooms = [
     { id: 1, name: 'Conference Room' },
@@ -413,6 +416,7 @@ export class AppComponent {
         action: () => {
           meeting.attendees = [...meeting.attendees.slice(0, idx), removedAtt, ...meeting.attendees.slice(idx)];
           this.meetings = [...this.meetings];
+          this.cdr.markForCheck();
           this.notify.toast({
             message: 'Assignment restored',
             color: 'success',
@@ -425,10 +429,12 @@ export class AppComponent {
   onEmployeePointerDown(): void {
     const onMove = () => {
       this.isExternalDragging = true;
+      this.cdr.markForCheck();
       document.removeEventListener('pointermove', onMove);
     };
     const onUp = () => {
       this.isExternalDragging = false;
+      this.cdr.markForCheck();
       document.removeEventListener('pointermove', onMove);
       document.removeEventListener('pointerup', onUp);
     };

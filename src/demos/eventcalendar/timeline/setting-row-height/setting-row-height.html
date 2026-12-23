@@ -10,11 +10,14 @@
   [dragToResize]="true"
 >
   <ng-template #myResourceTemplate let-resource>
-    <div class="md-timeline-row-height-cont" *ngIf="!resource.children">
+    @if (!resource.children) {
+    <div class="md-timeline-row-height-cont">
       <div class="md-timeline-row-height-name">{{resource.name}}</div>
       <div class="md-timeline-row-height-title">{{resource.title}}</div>
       <img class="md-timeline-row-height-avatar" [attr.alt]="resource.name" [src]="resource.img" />
     </div>
-    <div *ngIf="resource.children">{{resource.name}}</div>
+    } @if (resource.children) {
+    <div>{{resource.name}}</div>
+    }
   </ng-template>
 </mbsc-eventcalendar>

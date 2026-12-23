@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import {
   formatDate,
@@ -17,7 +16,7 @@ import { dyndatetime } from '../../../../app/app.util';
   encapsulation: ViewEncapsulation.None,
   templateUrl: './dynamic-resource-column-highlight-on-cell-hover.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   @ViewChild('popup', { static: false }) popup!: MbscPopup;

@@ -1,5 +1,4 @@
-import { CommonModule } from '@angular/common';
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -33,10 +32,13 @@ setOptions({
   templateUrl: './employee-shifts.html',
   providers: [Notifications],
   standalone: true,
-  imports: [CommonModule, FormsModule, MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
@@ -560,6 +562,7 @@ export class AppComponent {
       button: {
         action: () => {
           this.shifts = [...this.shifts, event];
+          this.cdr.markForCheck();
         },
         text: 'Undo',
       },
@@ -649,6 +652,7 @@ export class AppComponent {
         ', ' +
         formatDate('D MMMM YYYY', new Date(event.start as Date));
       this.popup.open();
+      this.cdr.markForCheck();
     });
   }
 
@@ -659,6 +663,7 @@ export class AppComponent {
   handleEventDeleted(args: MbscEventDeletedEvent) {
     setTimeout(() => {
       this.deleteEvent(args.event);
+      this.cdr.markForCheck();
     });
   }
 
@@ -672,6 +677,7 @@ export class AppComponent {
         shift.title = data.title;
         this.updateEvent(shift);
       }
+      this.cdr.markForCheck();
     });
   }
 

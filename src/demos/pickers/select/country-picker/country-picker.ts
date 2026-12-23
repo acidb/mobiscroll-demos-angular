@@ -1,6 +1,5 @@
-import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, OnInit, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -14,12 +13,15 @@ setOptions({
   encapsulation: ViewEncapsulation.None,
   templateUrl: './country-picker.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent implements OnInit {
   myData: any;
 
-  constructor(private http: HttpClient) {}
+  constructor(
+    private http: HttpClient,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   ngOnInit(): void {
     this.http.get('https://trial.mobiscroll.com/content/countries.json').subscribe((resp: any) => {
@@ -28,6 +30,7 @@ export class AppComponent implements OnInit {
         countries.push({ text: country.text, value: country.value });
       }
       this.myData = countries;
+      this.cdr.markForCheck();
     });
   }
 }

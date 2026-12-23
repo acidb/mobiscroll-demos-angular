@@ -1,4 +1,3 @@
-import { CommonModule } from '@angular/common';
 import { Component } from '@angular/core';
 import { MbscDatepickerOptions, MbscModule /* localeImport */ } from '@mobiscroll/angular';
 
@@ -6,7 +5,7 @@ import { MbscDatepickerOptions, MbscModule /* localeImport */ } from '@mobiscrol
   selector: 'app-range-themes-ios-material-windows',
   templateUrl: './themes-ios-material-windows.html',
   standalone: true,
-  imports: [CommonModule, MbscModule],
+  imports: [MbscModule],
 })
 export class AppComponent {
   rangeSettings: MbscDatepickerOptions = {

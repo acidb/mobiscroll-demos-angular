@@ -1,15 +1,23 @@
 import eslint from '@eslint/js';
-import tseslint from 'typescript-eslint';
 import angular from 'angular-eslint';
-import importPlugin from 'eslint-plugin-import';
+import { defineConfig } from 'eslint/config';
+import importPlugin from 'eslint-plugin-import-x';
+import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+// Eslint-plugin-import-x is registered as "import", like in the other demo apps, so its rules keep the import/ prefix.
+const importConfig = (config) => ({
+  ...config,
+  plugins: { import: importPlugin },
+  rules: Object.fromEntries(Object.entries(config.rules).map(([name, value]) => [name.replace(/^import-x\//, 'import/'), value])),
+});
+
+export default defineConfig(
   {
     files: ['**/*.ts'],
     extends: [
       eslint.configs.recommended,
-      importPlugin.flatConfigs.recommended,
-      importPlugin.flatConfigs.typescript,
+      importConfig(importPlugin.flatConfigs.recommended),
+      importConfig(importPlugin.flatConfigs.typescript),
       ...tseslint.configs.recommended,
       ...tseslint.configs.stylistic,
       ...angular.configs.tsRecommended,
