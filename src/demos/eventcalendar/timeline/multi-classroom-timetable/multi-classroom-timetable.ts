@@ -58,6 +58,7 @@ export class AppComponent implements OnInit {
   view: MbscEventcalendarView = {
     timeline: {
       type: 'month',
+      columnWidth: 'xlarge',
       startDay: 1,
       endDay: 5,
       resolutionHorizontal: 'hour',

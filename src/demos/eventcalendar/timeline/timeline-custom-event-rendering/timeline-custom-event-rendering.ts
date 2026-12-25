@@ -20,6 +20,7 @@ export class AppComponent {
   view: MbscEventcalendarView = {
     timeline: {
       type: 'day',
+      columnWidth: 'medium',
     },
   };
 

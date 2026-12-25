@@ -1,4 +1,4 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component } from '@angular/core';
 import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
@@ -8,8 +8,6 @@ setOptions({
 
 @Component({
   selector: 'app-forms-responsive',
-  styleUrl: './responsive.css',
-  encapsulation: ViewEncapsulation.None,
   templateUrl: './responsive.html',
   standalone: true,
   imports: [MbscModule],

@@ -37,6 +37,7 @@ export class AppComponent {
   myView: MbscEventcalendarView = {
     timeline: {
       type: 'month',
+      columnWidth: 'large',
       resolutionHorizontal: 'day',
       startDay: 1,
       endDay: 5,
