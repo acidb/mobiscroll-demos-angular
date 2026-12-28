@@ -635,8 +635,8 @@ export class AppComponent {
 
   formatDate = formatDate;
 
-  getOccuppancy(events: MbscCalendarEvent[]) {
-    let occuppancy = 0;
+  getOccupancy(events: MbscCalendarEvent[]) {
+    let occupancy = 0;
     if (events) {
       let resourceIds: string[] = [];
       let nr = 0;
@@ -647,9 +647,9 @@ export class AppComponent {
           resourceIds = [...resourceIds, resource];
         }
       }
-      occuppancy = (nr * 100) / this.myResources.length;
+      occupancy = (nr * 100) / this.myResources.length;
     }
-    return occuppancy.toFixed(0);
+    return occupancy.toFixed(0);
   }
 
   getEventOccurrence(args: any): any {

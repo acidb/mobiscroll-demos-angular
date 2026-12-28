@@ -88,8 +88,8 @@ export class AppComponent implements OnInit {
     }
   }
 
-  getOccuppancy(events: MbscCalendarEvent[]) {
-    let occuppancy = 0;
+  getOccupancy(events: MbscCalendarEvent[]) {
+    let occupancy = 0;
     if (events) {
       const resourceIds: string[] = [];
       let nr = 0;
@@ -100,9 +100,9 @@ export class AppComponent implements OnInit {
           resourceIds.push(resource);
         }
       }
-      occuppancy = (nr * 100) / this.myResources.length;
+      occupancy = (nr * 100) / this.myResources.length;
     }
-    return occuppancy.toFixed(0);
+    return occupancy.toFixed(0);
   }
 
   getSortArrow(column: string, day?: number): string {
