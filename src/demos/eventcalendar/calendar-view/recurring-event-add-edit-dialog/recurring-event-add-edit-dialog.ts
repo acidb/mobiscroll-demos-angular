@@ -385,6 +385,7 @@ export class AppComponent implements OnInit {
   popupButtons: any = [];
   popupOptions: MbscPopupOptions = {
     display: 'bottom',
+    closeOnOverlayClick: false,
     contentPadding: false,
     fullScreen: true,
     scrollLock: false,

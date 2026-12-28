@@ -51,7 +51,7 @@
 
 <ng-template #dayTemplate let-data>
   <div
-    [class]="'mds-resource-sort-header mds-resource-sort-' + getSortArrow('busyHours', data.date.getTime())"
+    [class]="'mds-resource-sort-header mds-resource-sort-' + getSortArrow('busyHours', data.date.getTime()) + (data.isActive ? ' mds-resource-sort-today' : '')"
     (click)="sortResources('busyHours', data.date.getTime())"
   >
     <span>{{ formatDate('D DDD', data.date) }}</span>

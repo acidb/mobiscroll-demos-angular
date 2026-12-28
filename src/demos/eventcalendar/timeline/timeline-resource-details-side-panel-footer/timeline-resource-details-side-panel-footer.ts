@@ -137,7 +137,7 @@ export class AppComponent implements OnInit {
       this.sortDay = day;
     }
 
-    if (day) {
+    if (this.sortDay) {
       this.myResources.forEach((resource) => {
         resource.busyHours = this.getBusyHours(resource, this.sortDay!);
       });

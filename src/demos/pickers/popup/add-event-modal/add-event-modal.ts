@@ -82,7 +82,7 @@ export class AppComponent {
   popupEventDescription = '';
   popupEventAllDay = true;
   popupEventDates: any;
-  popupEventStatus = false;
+  popupEventStatus = 'busy';
   mySelectedDate: any;
 
   datePickerControls = ['calendar'];
@@ -97,6 +97,7 @@ export class AppComponent {
 
   popupOptions: MbscPopupOptions = {
     width: 400,
+    closeOnOverlayClick: false,
     contentPadding: false,
     headerText: 'Add new event',
     display: 'center',
@@ -126,14 +127,13 @@ export class AppComponent {
         cssClass: 'mbsc-popup-button-primary',
       },
     ],
-    showOverlay: false,
   };
 
   addEvent(): void {
     this.popupEventTitle = 'New Event';
     this.popupEventDescription = '';
     this.popupEventAllDay = false;
-    this.popupEventStatus = false;
+    this.popupEventStatus = 'busy';
     this.popupEventDates = [new Date(), new Date()];
     this.popup.open();
   }

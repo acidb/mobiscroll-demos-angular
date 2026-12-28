@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MbscCalendarEvent, MbscDateType, MbscEventcalendarView, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
+import { MbscCalendarEvent, MbscDateType, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
   // locale,
@@ -22,7 +22,6 @@ export class AppComponent implements OnInit {
     private cdr: ChangeDetectorRef,
   ) {}
 
-  dayView: MbscEventcalendarView = { calendar: { type: 'week' }, agenda: { type: 'day' } };
   myEvents: MbscCalendarEvent[] = [];
   selectedDate: MbscDateType = new Date();
 

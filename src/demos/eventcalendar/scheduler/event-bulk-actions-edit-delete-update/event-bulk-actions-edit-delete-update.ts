@@ -43,6 +43,7 @@ export class AppComponent implements OnInit {
   myEvents: MbscCalendarEvent[] = [];
 
   mySelectedEvents: MbscCalendarEvent[] = [];
+  selectedEvent?: MbscCalendarEvent;
   eventTitles: string[] = [];
   selectValue: string | null = null;
   firstDay!: Date;
@@ -64,67 +65,74 @@ export class AppComponent implements OnInit {
   }
 
   updateSelectedEvents() {
-    const events = this.mySelectedEvents;
-    let eventsToUpdate = [...this.myEvents];
-    for (const event of events) {
-      if (event.recurring) {
-        const origEvent = event.original!;
-        const exc = (origEvent.recurringException as string[]) || [];
-        const newEvent = event;
-
-        newEvent.recurring = undefined;
-        newEvent.color = 'orange';
-        newEvent.id += '_' + formatDate('YYYY-MM-DD', new Date(event.start as string));
-        eventsToUpdate = [...eventsToUpdate, newEvent];
-
-        origEvent.recurringException = [...exc, event.start];
-
-        // Update the event in the list
-        const index = eventsToUpdate.findIndex((x) => x.id === origEvent['id']);
-        eventsToUpdate.splice(index, 1, origEvent);
-      } else {
-        const newEv = event;
-        newEv.color = 'orange';
-        const index = eventsToUpdate.findIndex((x) => x.id === newEv.id);
-        eventsToUpdate.splice(index, 1, newEv);
-      }
+    const events = this.selectedEvent ? [this.selectedEvent] : this.mySelectedEvents;
+    if (events.length === 0) {
+      return;
     }
-
-    this.myEvents = eventsToUpdate;
+    const updatedEvents = [...this.myEvents];
+    for (const event of events) {
+      const index = updatedEvents.findIndex((x) => x.id === event.id);
+      if (index === -1) {
+        continue;
+      }
+      // Start from the event in the list, not from the selected one
+      const updatedEvent = { ...updatedEvents[index] };
+      // Handle recurring event occurrence
+      if (event.recurring) {
+        // Create a new event, with updated color and id
+        const newEvent: MbscCalendarEvent = {
+          ...event,
+          color: 'orange',
+          id: event.id + '_' + formatDate('YYYY-MM-DD', event.start as Date),
+          recurring: undefined,
+        };
+        updatedEvents.push(newEvent);
+        // Update the original event with a recurring exception
+        updatedEvent.recurringException = [...((updatedEvent.recurringException as Date[]) || []), event.start as Date];
+      } else {
+        // Update the event color
+        updatedEvent.color = 'orange';
+      }
+      updatedEvents.splice(index, 1, updatedEvent);
+    }
+    this.myEvents = updatedEvents;
     this.refreshSelectedEvents([]);
-
     this.notify.toast({
-      message: "All selected event's color changed to orange",
+      message: "All selected events' color changed to orange",
     });
   }
 
   deleteSelectedEvents() {
+    const events = this.selectedEvent ? [this.selectedEvent] : this.mySelectedEvents;
+    if (events.length === 0) {
+      return;
+    }
     this.confirmOpen = true;
     this.notify.confirm({
       title: 'Are you sure you want to delete the following events?',
-      message: this.getSelectedEventTitles(this.mySelectedEvents).join(','),
+      message: events.map((e) => e.title).join(', '),
       okText: 'Delete',
-      callback: (result) => {
+      onClose: (result) => {
         if (result) {
-          let eventsToUpdate = [...this.myEvents];
-
-          for (const event of this.mySelectedEvents) {
+          const updatedEvents = [...this.myEvents];
+          for (const event of events) {
+            const index = updatedEvents.findIndex((x) => x.id === event.id);
+            if (index === -1) {
+              continue;
+            }
+            // Handle recurring event occurrence
             if (event.recurring) {
-              const origEvent = event.original!;
-              const exc = (origEvent.recurringException as string[]) || [];
-              origEvent.recurringException = [...exc, event.start];
-
-              // Update the event in the list
-              const index = eventsToUpdate.findIndex((x) => x.id === origEvent['id']);
-              eventsToUpdate.splice(index, 1, origEvent);
+              // Update the original event with a recurring exception
+              const updatedEvent = { ...updatedEvents[index] };
+              updatedEvent.recurringException = [...((updatedEvent.recurringException as Date[]) || []), event.start as Date];
+              updatedEvents.splice(index, 1, updatedEvent);
             } else {
-              eventsToUpdate = eventsToUpdate.filter((ev) => ev.id !== event.id);
+              // Remove the event
+              updatedEvents.splice(index, 1);
             }
           }
-
-          this.myEvents = eventsToUpdate;
+          this.myEvents = updatedEvents;
           this.refreshSelectedEvents([]);
-
           this.notify.toast({
             message: 'Deleted',
           });
@@ -169,6 +177,12 @@ export class AppComponent implements OnInit {
     },
     onEventRightClick: (args) => {
       args.domEvent.preventDefault();
+      // The days of a repeating event have the same id
+      const isSelected = this.mySelectedEvents.some(
+        (e) => e.id === args.event.id && +new Date(e.start as Date) === +new Date(args.event.start as Date),
+      );
+      // The menu acts on the selected events, or on this event if it is not one of them
+      this.selectedEvent = isSelected ? undefined : args.event;
       this.menuAnchor = args.domEvent.target;
       setTimeout(() => {
         this.menu.open();
@@ -192,6 +206,7 @@ export class AppComponent implements OnInit {
       }
     },
     onClose: () => {
+      this.selectedEvent = undefined;
       setTimeout(() => {
         // Clear selection
         this.selectValue = null;

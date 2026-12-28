@@ -364,6 +364,7 @@ export class AppComponent {
   popupButtons: any = [];
   popupOptions: MbscPopupOptions = {
     display: 'bottom',
+    closeOnOverlayClick: false,
     contentPadding: false,
     fullScreen: true,
     onClose: () => {

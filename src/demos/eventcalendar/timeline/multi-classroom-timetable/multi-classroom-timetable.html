@@ -1,4 +1,5 @@
 <mbsc-eventcalendar
+  class="md-timetable"
   [view]="view"
   [data]="myEvents"
   [resources]="myResources"
@@ -9,7 +10,7 @@
   <ng-template #customDayTemplate let-day>
     <div class="md-timetable-day">
       <div class="md-timetable-day-name">{{formatDate('DDDD', day.date)}}</div>
-      <div>{{formatDate('MM/DD/YYY', day.date)}}</div>
+      <div>{{formatDate('MM/DD/YYYY', day.date)}}</div>
     </div>
   </ng-template>
   <ng-template #customEventTemplate let-event>

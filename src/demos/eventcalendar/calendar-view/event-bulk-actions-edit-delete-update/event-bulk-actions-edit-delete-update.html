@@ -21,7 +21,7 @@
         <div class="mbsc-form-group-title">Currently selected</div>
         <div class="mbsc-padding md-selected-event-list">
           <ul>
-            @for (title of eventTitles; track title) {
+            @for (title of eventTitles; track $index) {
             <li>{{title}}</li>
             }
           </ul>

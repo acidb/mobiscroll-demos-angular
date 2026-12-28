@@ -120,6 +120,7 @@ export class AppComponent {
 
   popupOptions: MbscPopupOptions = {
     display: 'anchored',
+    closeOnOverlayClick: false,
     contentPadding: false,
     touchUi: false,
     width: 350,
