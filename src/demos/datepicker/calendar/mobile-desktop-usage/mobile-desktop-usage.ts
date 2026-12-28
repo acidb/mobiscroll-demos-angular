@@ -1,6 +1,6 @@
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MbscDatepicker, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
+import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
   // locale,
@@ -16,12 +16,14 @@ setOptions({
   imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
-  @ViewChild('picker', { static: false })
-  inst!: MbscDatepicker;
-
+  isPickerOpen = false;
   today = new Date();
 
   openPicker(): void {
-    this.inst.open();
+    this.isPickerOpen = true;
+  }
+
+  handleClose(): void {
+    this.isPickerOpen = false;
   }
 }

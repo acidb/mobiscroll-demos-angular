@@ -1,6 +1,6 @@
-import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
+import { Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MbscDatepicker, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
+import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
   // locale,
@@ -19,12 +19,14 @@ const week = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 6);
   imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
-  @ViewChild('picker', { static: false })
-  pickerInst!: MbscDatepicker;
-
+  isPickerOpen = false;
   thisWeek = [now, week];
 
   openPicker(): void {
-    this.pickerInst.open();
+    this.isPickerOpen = true;
+  }
+
+  handleClose(): void {
+    this.isPickerOpen = false;
   }
 }

@@ -159,7 +159,6 @@
   </ng-template>
 </mbsc-eventcalendar>
 <mbsc-datepicker
-  #editDatePickerRef
   [controls]="['calendar']"
   select="range"
   display="center"
@@ -167,6 +166,8 @@
   [showRangeLabels]="false"
   [headerText]="editEventTitle"
   [(ngModel)]="editEventDateRange"
+  [isOpen]="isDatePickerOpen"
+  (onClose)="isDatePickerOpen = false"
   (onChange)="onEditDateChange($event)"
 >
 </mbsc-datepicker>

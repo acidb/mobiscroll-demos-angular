@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {
   formatDate,
   MbscCalendarEvent,
+  MbscDateType,
   MbscEventcalendar,
   MbscEventcalendarView,
   MbscModule,
@@ -814,6 +815,7 @@ export class AppComponent implements OnInit, OnDestroy {
   calendarInvalid: any[] = [];
   zoomLevel = 3;
   refDate: Date = this.today;
+  selectedDate: MbscDateType = this.now;
   calView: MbscEventcalendarView = this.buildViewConfig(7);
   rangeLabel = '';
   visibleJobs: any[] = [];
@@ -1135,10 +1137,8 @@ export class AppComponent implements OnInit, OnDestroy {
     this.filteredResources = this.computeFilteredResources();
     this.refDate = target;
     this.calView = this.buildViewConfig(days);
-    const navigateTo = this.today >= target && this.today < this.currentViewEnd ? this.now : target;
-    setTimeout(() => {
-      this.calendarRef?.navigate(navigateTo);
-    }, 100);
+    const now = new Date();
+    this.selectedDate = now >= target && now < this.currentViewEnd ? now : target;
   }
 
   private formatDelay(minutes: number): string {
@@ -1219,9 +1219,10 @@ export class AppComponent implements OnInit, OnDestroy {
       draggedEvent.start = slot.start;
       draggedEvent.end = slot.end;
       if (isEdit) {
-        this.calendarRef.updateEvent(draggedEvent);
+        this.myEvents = this.myEvents.map((ev) => (ev.id === draggedEvent.id ? draggedEvent : ev));
+        this.calendarData = this.getStatusFilteredEvents();
       } else {
-        this.calendarRef.addEvent(draggedEvent);
+        this.scheduleJob(draggedEvent);
       }
       return true;
     }
@@ -1403,21 +1404,23 @@ export class AppComponent implements OnInit, OnDestroy {
     this.currentRangeStart = this.today;
     this.applyDaysRange(this.currentRangeDays, this.today);
     this.rangeLabel = this.formatRangeLabel(this.today, this.currentRangeDays);
-    setTimeout(() => this.calendarRef?.navigate(this.now));
     this.refreshJobList();
+  }
+
+  private scheduleJob(job: any): void {
+    this.scheduledJobIds.push(job.id);
+    this.myEvents.push({ ...job, status: 'scheduled', color: this.statusColors['scheduled'] });
+    setTimeout(() => {
+      this.calendarData = this.getStatusFilteredEvents();
+      this.visibleJobs = this.visibleJobs.filter((j) => j.id !== job.id);
+      this.jobListItems = this.jobListItems.filter((item) => item.type !== 'job' || item.job.id !== job.id);
+      this.cdr.markForCheck();
+    });
   }
 
   onEventCreated(args: any): void {
     if (args.action === 'externalDrop') {
-      this.scheduledJobIds.push(args.event.id);
-      const scheduledEvent = { ...args.event, status: 'scheduled', color: this.statusColors['scheduled'] };
-      this.calendarRef.updateEvent(scheduledEvent);
-      this.myEvents.push(scheduledEvent);
-      setTimeout(() => {
-        this.visibleJobs = this.visibleJobs.filter((j) => j.id !== args.event.id);
-        this.jobListItems = this.jobListItems.filter((item) => item.type !== 'job' || item.job.id !== args.event.id);
-        this.cdr.markForCheck();
-      });
+      this.scheduleJob(args.event);
     }
     this.showToast(args.event.from + ' → ' + args.event.to + ' added');
   }
@@ -1426,13 +1429,6 @@ export class AppComponent implements OnInit, OnDestroy {
     const draggedEvent = args.event;
     const moved = this.moveToFirstAvailableSlot(draggedEvent, false);
     if (moved) {
-      if (args.action === 'externalDrop') {
-        setTimeout(() => {
-          this.visibleJobs = this.visibleJobs.filter((j) => j.id !== args.event.id);
-          this.jobListItems = this.jobListItems.filter((item) => item.type !== 'job' || item.job.id !== args.event.id);
-          this.cdr.markForCheck();
-        });
-      }
       setTimeout(() => this.calendarRef?.navigateToEvent({ start: draggedEvent.start, resource: draggedEvent.resource }));
       this.showToast(draggedEvent.from + ' → ' + draggedEvent.to + ' added to first available slot');
     } else {

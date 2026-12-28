@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import {
   formatDate,
   MbscCalendarEvent,
-  MbscDatepicker,
   MbscEventcalendar,
   MbscEventcalendarView,
   MbscEventUpdateEvent,
@@ -2392,8 +2391,6 @@ interface GroupData {
 export class AppComponent implements OnInit {
   @ViewChild('calendar', { static: false })
   calendar!: MbscEventcalendar;
-  @ViewChild('editDatePickerRef', { static: false })
-  editDatePicker!: MbscDatepicker;
   constructor(
     private notify: Notifications,
     private cdr: ChangeDetectorRef,
@@ -2410,6 +2407,7 @@ export class AppComponent implements OnInit {
   editingEventId: number | null = null;
   editEventTitle = '';
   editEventDateRange: Date[] = [];
+  isDatePickerOpen = false;
 
   assigneeResources = assigneeResources;
   typeResources = typeResources;
@@ -2712,7 +2710,7 @@ export class AppComponent implements OnInit {
     this.editingEventId = ev.id;
     this.editEventTitle = ev.title;
     this.editEventDateRange = [new Date(ev.start), new Date(ev.end)];
-    this.editDatePicker.open();
+    this.isDatePickerOpen = true;
   }
 
   onEditDateChange(args: any): void {

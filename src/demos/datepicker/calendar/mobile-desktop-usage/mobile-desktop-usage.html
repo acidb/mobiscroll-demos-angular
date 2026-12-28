@@ -14,11 +14,12 @@
         <div class="mbsc-col-8">
           <input
             mbsc-datepicker
-            #picker="mobiscroll"
             [(ngModel)]="today"
             [controls]="['calendar']"
             [showOnClick]="false"
             [showOnFocus]="false"
+            [isOpen]="isPickerOpen"
+            (onClose)="handleClose()"
             class="md-mobile-picker-input"
           />
         </div>

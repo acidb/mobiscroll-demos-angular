@@ -1,7 +1,7 @@
 import { CommonModule } from '@angular/common';
 import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
+import { MbscDatepickerTempChangeEvent, MbscDateType, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
   // locale,
@@ -41,13 +41,13 @@ export class AppComponent {
     'set',
   ];
 
-  changeTripType(): void {
+  changeTripType(args: MbscDatepickerTempChangeEvent): void {
+    const start = (args.value as MbscDateType[])[0];
     this.buttons = [
       'cancel',
       {
-        disabled: !this.inst.getTempVal()[0],
+        disabled: !start,
         handler: () => {
-          const start = this.inst.getTempVal()[0];
           this.booking = [start, null];
           this.inst.close();
         },
