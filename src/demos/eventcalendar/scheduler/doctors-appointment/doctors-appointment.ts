@@ -17,9 +17,8 @@ setOptions({
 
 type MyEvent = MbscCalendarEvent & { job?: string; unscheduled?: boolean };
 
-const now = new Date();
-const today = new Date(now.setMinutes(59));
-const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+const today = new Date();
+const yesterday = new Date(today.getFullYear(), today.getMonth(), today.getDate() - 1);
 
 @Component({
   selector: 'app-scheduler-doctors-appointment',

@@ -77,12 +77,17 @@ export class AppComponent implements OnInit {
     },
   ];
 
+  allAirports: any;
   remoteData: any;
 
   remoteOptions: MbscSelectOptions = {
     onFilter: (ev: any) => {
       this.remoteFiltering(ev.filterText);
       return false;
+    },
+    onClose: () => {
+      // Show the whole list again after a search
+      this.remoteData = this.allAirports;
     },
   };
 
@@ -100,6 +105,9 @@ export class AppComponent implements OnInit {
       const airports = [];
       for (const item of data) {
         airports.push({ text: item.name, value: item.code });
+      }
+      if (!filterText) {
+        this.allAirports = airports;
       }
       this.remoteData = airports;
       this.cdr.markForCheck();

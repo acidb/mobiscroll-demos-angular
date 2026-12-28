@@ -135,10 +135,10 @@ export class AppComponent implements OnInit, AfterViewInit {
 
         switch (s) {
           case 'today':
-            this.selectedDate = ['2021-09-15T00:00', '2021-09-15T00:00'];
+            this.selectedDate = [dyndatetime('y,m,d'), dyndatetime('y,m,d')];
             break;
           case 'yesterday':
-            this.selectedDate = ['2021-09-14T00:00', '2021-09-14T00:00'];
+            this.selectedDate = [dyndatetime('y,m,d-1'), dyndatetime('y,m,d-1')];
             break;
           case 'last-week':
             this.selectedDate = [
@@ -147,13 +147,13 @@ export class AppComponent implements OnInit, AfterViewInit {
             ];
             break;
           case 'last-month':
-            this.selectedDate = ['2021-08-01T00:00', '2021-08-31T00:00'];
+            this.selectedDate = [dyndatetime('y,m-1,1'), dyndatetime('y,m,0')];
             break;
           case 'last-7-days':
-            this.selectedDate = ['2021-09-09T00:00', '2021-09-15T00:00'];
+            this.selectedDate = [dyndatetime('y,m,d-6'), dyndatetime('y,m,d')];
             break;
           case 'last-30-days':
-            this.selectedDate = ['2021-08-17T00:00', '2021-09-15T00:00'];
+            this.selectedDate = [dyndatetime('y,m,d-29'), dyndatetime('y,m,d')];
             break;
           default:
             break;
@@ -174,6 +174,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     showOnFocus: false,
     onChange: () => {
       this.disableInput = false;
+      this.selected = 'custom';
     },
   };
 
@@ -183,7 +184,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   changeInputValue(start: string, end: string): void {
     const locale = options.locale || {};
-    const dateFormat = locale.dateFormat || 'DD/MM/YYYY';
+    const dateFormat = locale.dateFormat || 'MM/DD/YYYY';
 
     this.dateInput = formatDate(dateFormat, new Date(start)) + ' - ' + formatDate(dateFormat, new Date(end));
   }

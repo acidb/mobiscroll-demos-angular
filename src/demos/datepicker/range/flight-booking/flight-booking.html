@@ -54,7 +54,7 @@
     </div>
 
     <div class="mbsc-row">
-      <mbsc-radio-group [(ngModel)]="trip" name="flight-booking-type" theme="material" themeVariant="light">
+      <mbsc-radio-group [(ngModel)]="trip" (change)="returnDate = ''" name="flight-booking-type" theme="material" themeVariant="light">
         <mbsc-radio value="round" label="Round trip" theme="material" themeVariant="light"></mbsc-radio>
         <mbsc-radio value="oneway" label="One way" theme="material" themeVariant="light"></mbsc-radio>
       </mbsc-radio-group>
@@ -86,6 +86,7 @@
       <div class="mbsc-col-6">
         <mbsc-input
           #returnBooking
+          [(ngModel)]="returnDate"
           label="Return"
           inputStyle="outline"
           labelStyle="stacked"

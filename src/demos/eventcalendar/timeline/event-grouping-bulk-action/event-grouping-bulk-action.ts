@@ -2742,7 +2742,7 @@ export class AppComponent implements OnInit {
           message: `"${oldEvent.title}" will move from ${fromLabel} to ${toLabel}. Do you want to continue?`,
           okText: 'Move',
           cancelText: 'Cancel',
-          callback: (result: boolean) => {
+          onClose: (result: boolean) => {
             if (result) {
               applyUpdate();
               this.notify.toast({ message: `"${oldEvent.title}" moved to ${toLabel}.` });

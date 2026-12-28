@@ -95,7 +95,7 @@ export class AppComponent implements OnInit {
     const index = this.myEvents.findIndex((e) => e.id === ev.id);
     this.notify.prompt({
       title: 'Add new task to ' + ev.title,
-      callback: (value) => {
+      onClose: (value) => {
         if (value) {
           const newEventList = [...this.myEvents];
           ev['tasks'].push(value);

@@ -51,6 +51,7 @@ export class AppComponent {
 
   datetimeSettings: MbscDatepickerOptions = {
     display: 'inline',
+    cssClass: 'booking-datetime',
     controls: ['calendar', 'timegrid'],
     min: minDate,
     max: maxDate,

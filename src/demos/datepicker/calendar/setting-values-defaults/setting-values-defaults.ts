@@ -33,6 +33,8 @@ export class AppComponent {
         this.nowInst.close();
       },
     },
+    'set',
+    'cancel',
   ];
 
   customButtons: any = [

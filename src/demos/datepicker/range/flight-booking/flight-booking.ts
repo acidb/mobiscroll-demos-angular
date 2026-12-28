@@ -32,6 +32,7 @@ export class AppComponent {
     new Date(now.getFullYear(), now.getMonth(), 25),
   ];
   trip = 'round';
+  returnDate = '';
   buttons: any = [
     'cancel',
     {

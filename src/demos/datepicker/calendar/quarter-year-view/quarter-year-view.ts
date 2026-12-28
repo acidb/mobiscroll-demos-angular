@@ -1,11 +1,15 @@
-import { Component, ViewEncapsulation } from '@angular/core';
+import { Component, ViewChild, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
+import { MbscDatepicker, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 
 setOptions({
   // locale,
   // theme
 });
+
+function getQuarter(date: Date): string {
+  return 'q' + (Math.floor(date.getMonth() / 3) + 1);
+}
 
 @Component({
   selector: 'app-calendar-quarter-year-view',
@@ -16,7 +20,10 @@ setOptions({
   imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
-  viewType = 'q4';
+  @ViewChild('calendar')
+  calendar!: MbscDatepicker;
+
+  viewType = getQuarter(new Date());
   calType: 'year' | 'month' | 'week' = 'month';
   selectedDate = new Date();
   activeDate = new Date();
@@ -43,32 +50,17 @@ export class AppComponent {
         break;
       case 'year':
         this.calType = 'year';
-        date = new Date(year, this.selectedDate.getMonth(), 1);
+        date = new Date(year, this.activeDate.getMonth(), 1);
         break;
       default:
         this.calType = 'year';
-        date = new Date(year, this.selectedDate.getMonth(), 1);
+        date = new Date(year, this.activeDate.getMonth(), 1);
     }
-    this.selectedDate = date;
     this.activeDate = date;
+    this.calendar.navigate(date);
   }
   onPageChange(args: any): void {
-    let type;
-    if (this.calType === 'year') {
-      type = 'year';
-    } else {
-      const month = args.firstDay.getMonth();
-      if (month < 3) {
-        type = 'q1';
-      } else if (month < 6) {
-        type = 'q2';
-      } else if (month < 9) {
-        type = 'q3';
-      } else {
-        type = 'q4';
-      }
-    }
-    this.viewType = type;
+    this.viewType = this.calType === 'year' ? 'year' : getQuarter(args.firstDay);
     this.activeDate = args.firstDay;
   }
 }
