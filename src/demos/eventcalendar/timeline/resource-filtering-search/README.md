@@ -5,7 +5,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 ## Demo description
 
 When dealing with numerous resources, filtering and search are essential tools. Using the [resourceHeaderTemplate](https://mobiscroll.com/docs/angular/eventcalendar/timeline#template-resourceHeaderTemplate)
-option you can customize the resource header and fit a search input and filter button. Having full control over what you render in the resource header, you can implement live search and filering with a flyout, allowing users to quickly locate specific resources based on selected filters.
+option you can customize the resource header and fit a search input and filter button. Having full control over what you render in the resource header, you can implement live search and filtering with a flyout, allowing users to quickly locate specific resources based on selected filters.
 
 To handle cases where no search results are found, use the `resourceEmptyTemplate`
 option to craft a custom placeholder with specific call-to-action buttons eg. clearing all search terms and resetting filters. The placeholder appears when an empty resource array is passed to the calendar.
