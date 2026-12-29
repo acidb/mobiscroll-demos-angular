@@ -19,6 +19,8 @@ To allow dynamic changes in heights according to the length of subtask lists, `e
 - In the `Prompt` `onClose` handler, if the user entered a value, push it onto the event's `tasks` array, replace the event in the events list, and update state. Show a `Toast` confirming the update.
 - Use `renderResource` (Angular: `resourceTemplate`, Vue: `#resource` slot) to display the resource name and a description line beneath it.
 - Enable `clickToCreate`, `dragToCreate`, `dragToMove`, and `dragToResize` for full event management directly on the timeline.
+- In `onEventCreated`, add the new event to the field that is bound to `[data]`: `this.myEvents = [...this.myEvents, args.event]`. Without it, the calendar shows a new event only until `[data]` changes the next time. The demo does it in a `setTimeout`, and then calls `markForCheck()` of the `ChangeDetectorRef`.
+- In `onEventDeleted`, take the event out of the same field in the same way, with `filter((event) => event.id !== args.event.id)`. Otherwise a deleted event comes back when `[data]` changes.
 
 ## What this demo shows
 

@@ -9,13 +9,13 @@ Use the range picker for both mobile and desktop or set it up responsively.
 The main difference between the two rendering modes is how the picker is laid out. Set the `touchUi` option to `false` and the component shows up suitable for larger screens and pointer interaction while setting it to `true` renders it suitable for touch screens.
 
 Use it on an existing form field, custom input, `ion-input` or use it on Mobiscroll form fields. You can also embed it directly into your page.
-When linked to an input, the component will be shown on focus or when someone clicks on the field. Alternatively, you can leave the input editable and show the component only on a button click.
+When linked to an input, the component will be shown when someone clicks on the field, and on touch devices also on focus. Alternatively, you can leave the input editable and show the component only on a button click.
 
-- **Handle different screen sizes by setting it up responsively** [Check out the responsive demo →](https://demo.mobiscroll.com/angular/datetime/responsive#)
+- **Handle different screen sizes by setting it up responsively** [Check out the responsive demo →](https://demo.mobiscroll.com/angular/range/responsive#)
 
 ## Related demos
 
-- [Check out the responsive demo →](https://demo.mobiscroll.com/angular/datetime/responsive#)
+- [Check out the responsive demo →](https://demo.mobiscroll.com/angular/range/responsive#)
 
 ## Implementation instructions
 
@@ -26,7 +26,7 @@ When linked to an input, the component will be shown on focus or when someone cl
 - The picker opens when the input is clicked, and on touch devices also when it gets the focus. This is the default, it needs no option.
 - **Trigger-button only**: set `showOnClick: false` and `showOnFocus: false` so the input no longer opens the picker on its own. A button next to the input opens it.
 - Bind `[isOpen]` to a field of the component. Set it to `true` in the `(click)` handler of the button, and back to `false` in `(onClose)`.
-- `[(ngModel)]` binds its value to a field of the component that starts with the seven days from today: an array with today and the date six days later (import `FormsModule`). The inline picker of the demo is bound to the same field, so a range that is picked in one of them appears in the other one too.
+- `[(ngModel)]` binds its value to a field of the component that starts with the seven days from today: an array with today and the date six days later (import `FormsModule`).
 - **Mobiscroll-styled input**: use the `<mbsc-datepicker>` component itself instead of the directive, with `inputStyle="box"` and `placeholder`, so it shows its own Mobiscroll input. No separate input markup is needed.
 - **Inline, no input**: set `display: 'inline'` to embed the range picker directly in the page.
 - `touchUi` isn't set in the demo, so its default, `'auto'`, applies: the touch-optimized layout on touch devices, and the pointer-optimized layout with a mouse. Set it to `true` or `false` to use one of them everywhere.
@@ -36,7 +36,7 @@ When linked to an input, the component will be shown on focus or when someone cl
 - Four date range picker examples for selecting a start and end date from a monthly calendar: on a standard input, opened from a button, on a Mobiscroll input, and inline.
 - **Captions** A short, muted caption above each example says how its picker is used.
 - **Date range picker with inputs** The first example opens the range picker when the user clicks a standard input, and on touch devices also when the input gets the focus. The second opens it only from the `Show picker` button next to the input. The third uses a Mobiscroll input.
-- **Initial value** The input next to the `Show picker` button and the inline picker start with the seven days from today. The other two start without a value.
+- **Initial value** The input next to the `Show picker` button starts with the seven days from today. The other pickers start without a value.
 - **Input behavior** In the three input-based examples, the range picker opens in a popup next to the input with a mouse. On touch devices it opens at the bottom of the screen over a darkened backdrop (in the iOS theme). Clicking outside the picker closes it.
 - **Inline date range picker** The fourth example embeds the date range picker directly in the page without an input by using inline display mode.
 - **Start and end fields** Clickable `Start` and `End` fields appear above the calendar header. The active field has a white background, while the inactive field has a gray background. A clear button appears in the active field when it has a value.

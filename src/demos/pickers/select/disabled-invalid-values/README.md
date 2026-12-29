@@ -4,7 +4,7 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 ## Demo description
 
-Enforcing validation is essential to a great UX. It supports the following: - **Disabled attribute** - In case you are passing the data through markup:
+Enforcing validation is essential to a great UX. It supports the following: - **Disabled attribute** - In case you are passing the data through markup: `&lt;mbsc-select-option value="chi" [disabled]="true"&gt;Chicago&lt;/mbsc-select-option&gt;`
 
                                         - **Disabled property** - In case you are using the data option: ` myData = [ ... { text: 'Chicago', value: 'chi', disabled: true }] `
 
