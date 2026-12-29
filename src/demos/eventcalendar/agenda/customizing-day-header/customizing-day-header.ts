@@ -30,7 +30,7 @@ export class AppComponent implements OnInit {
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
-  myView: MbscEventcalendarView = { agenda: { type: 'week', showEmptyDays: true } };
+  myView: MbscEventcalendarView = { agenda: { type: 'month', showEmptyDays: true } };
 
   formatDate = formatDate;
 

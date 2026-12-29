@@ -8,6 +8,7 @@ import {
   MbscEventcalendarView,
   MbscEventClickEvent,
   MbscEventCreatedEvent,
+  MbscEventDeletedEvent,
   MbscModule,
   MbscPopup,
   MbscPopupButton,
@@ -274,11 +275,12 @@ export class AppComponent {
     });
   }
 
-  handleEventDeleted() {
+  deleteEvent(event: MbscCalendarEvent): void {
+    this.myEvents = this.myEvents.filter((e) => e.id !== event.id);
     this.notify.snackbar({
       button: {
         action: () => {
-          this.myEvents = [...this.myEvents, this.editedEvent!];
+          this.myEvents = [...this.myEvents, event];
           this.cdr.markForCheck();
         },
         text: 'Undo',
@@ -287,30 +289,26 @@ export class AppComponent {
     });
   }
 
-  handleDeleteButtonClick() {
-    const filteredEvents = this.myEvents.filter((e) => e.id !== this.editedEvent!.id);
-    this.myEvents = filteredEvents;
-    this.addEditPopup.close();
-    this.notify.snackbar({
-      button: {
-        action: () => {
-          this.myEvents = [...this.myEvents, this.editedEvent!];
-          this.cdr.markForCheck();
-        },
-        text: 'Undo',
-      },
-      message: 'Event deleted',
+  handleEventDeleted(args: MbscEventDeletedEvent): void {
+    setTimeout(() => {
+      this.deleteEvent(args.event);
+      this.cdr.markForCheck();
     });
+  }
+
+  handleDeleteButtonClick(): void {
+    this.deleteEvent(this.editedEvent!);
+    this.addEditPopup.close();
   }
 
   handleEventColorClick(ev: MouseEvent): void {
+    this.selectedColor = this.eventColor || '';
     this.colorPickerAnchor = ev.currentTarget as HTMLElement;
     this.colorPicker.open();
   }
 
   handleColorChange(ev: MouseEvent): void {
     const color = (ev.currentTarget as HTMLDivElement).getAttribute('data-value') || '';
-    this.eventColor = color;
     this.selectedColor = color;
     if (!this.colorPicker.s.buttons!.length) {
       this.applySelectedColor(color);

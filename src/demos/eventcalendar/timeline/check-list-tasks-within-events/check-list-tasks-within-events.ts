@@ -47,6 +47,12 @@ export class AppComponent implements OnInit {
       title: 'New Event',
       tasks: ['Default task'],
     }),
+    onEventDeleted: (args) => {
+      setTimeout(() => {
+        this.myEvents = this.myEvents.filter((event) => event.id !== args.event.id);
+        this.cdr.markForCheck();
+      });
+    },
   };
 
   myEvents: MbscCalendarEvent[] = [];

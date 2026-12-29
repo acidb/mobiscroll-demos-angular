@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
@@ -7,6 +7,7 @@ import {
   MbscCellClickEvent,
   MbscDateType,
   MbscEventcalendarView,
+  MbscEventDeletedEvent,
   MbscModule,
   Notifications,
   setOptions /* localeImport */,
@@ -33,7 +34,10 @@ interface WeatherData {
   imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent {
-  constructor(private notify: Notifications) {}
+  constructor(
+    private notify: Notifications,
+    private cdr: ChangeDetectorRef,
+  ) {}
 
   myCssClass = 'mds-cell-template mds-cell-template-month-view';
   weatherCache: Record<string, { date: Date; degree: number; emoji: string }> = {};
@@ -340,6 +344,13 @@ export class AppComponent {
     } else if (this.selectedView === 'month') {
       this.setSelectedView('day', date);
     }
+  }
+
+  handleEventDeleted(args: MbscEventDeletedEvent): void {
+    setTimeout(() => {
+      this.myEvents = this.myEvents.filter((event) => event.id !== args.event.id);
+      this.cdr.markForCheck();
+    });
   }
 
   getDayTemplate(args: { date: Date; events: MbscCalendarEvent[] }) {

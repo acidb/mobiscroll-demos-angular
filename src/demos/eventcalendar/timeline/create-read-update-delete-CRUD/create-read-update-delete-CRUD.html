@@ -9,7 +9,7 @@
   [view]="myView"
   (onEventClick)="handleEventClick($event)"
   (onEventCreated)="handleEventCreated($event)"
-  (onEventDeleted)="handleEventDeleted()"
+  (onEventDeleted)="handleEventDeleted($event)"
 ></mbsc-eventcalendar>
 
 <mbsc-popup
@@ -97,7 +97,7 @@
     <div>
       @if (i<5) {
       <div
-        [class]="'mds-crud-color-value' + (eventColor === color ? ' mds-crud-color-value-selected' : '')"
+        [class]="'mds-crud-color-value' + (selectedColor === color ? ' mds-crud-color-value-selected' : '')"
         [attr.data-value]="color"
         (click)="handleColorChange($event)"
       >
@@ -112,7 +112,7 @@
     <div>
       @if (i>=5) {
       <div
-        [class]="'mds-crud-color-value' + (eventColor === color ? ' mds-crud-color-value-selected' : '')"
+        [class]="'mds-crud-color-value' + (selectedColor === color ? ' mds-crud-color-value-selected' : '')"
         [attr.data-value]="color"
         (click)="handleColorChange($event)"
       >

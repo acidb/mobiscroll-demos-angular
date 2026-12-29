@@ -198,6 +198,12 @@ export class AppComponent {
         this.cdr.markForCheck();
       });
     },
+    onEventDeleted: (args) => {
+      setTimeout(() => {
+        this.myEvents = this.myEvents.filter((event) => event.id !== args.event.id);
+        this.cdr.markForCheck();
+      });
+    },
   };
 
   popupHeaderText!: string;

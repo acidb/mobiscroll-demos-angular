@@ -13,6 +13,7 @@
   [schedulerDayTemplate]="customDayTemplate"
   [headerTemplate]="customHeaderTemplate"
   (onCellClick)="handleCellClick($event)"
+  (onEventDeleted)="handleEventDeleted($event)"
 >
   <ng-template #customDayTemplate let-data>
     @if (getDayTemplate(data); as dayData) {

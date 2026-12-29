@@ -5,6 +5,7 @@ import {
   MbscEventcalendarView,
   MbscEventClickEvent,
   MbscEventCreatedEvent,
+  MbscEventDeletedEvent,
   MbscModule,
   MbscPopup,
   MbscPopupButton,
@@ -169,6 +170,13 @@ export class AppComponent {
   onEventCreated(args: MbscEventCreatedEvent): void {
     this.isNewEvent = true;
     this.showPopup(args);
+  }
+
+  onEventDeleted(args: MbscEventDeletedEvent): void {
+    setTimeout(() => {
+      this.myEvents = this.myEvents.filter((event) => event.id !== args.event.id);
+      this.cdr.markForCheck();
+    });
   }
 
   onEventDoubleClick(args: MbscEventClickEvent): void {
