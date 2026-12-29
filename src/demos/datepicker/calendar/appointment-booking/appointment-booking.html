@@ -10,7 +10,12 @@
     </div>
     <div class="mbsc-form-group">
       <div class="mbsc-form-group-title">Booking multiple appointments</div>
-      <mbsc-datepicker [options]="multipleSettings" [labels]="multipleLabels" [invalid]="multipleInvalid"></mbsc-datepicker>
+      <mbsc-datepicker
+        [(ngModel)]="multiple"
+        [options]="multipleSettings"
+        [labels]="multipleLabels"
+        [invalid]="multipleInvalid"
+      ></mbsc-datepicker>
     </div>
   </div>
 </mbsc-page>

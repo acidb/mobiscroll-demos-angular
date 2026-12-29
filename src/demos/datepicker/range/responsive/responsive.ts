@@ -16,9 +16,11 @@ export class AppComponent {
   responsive: any = {
     xsmall: {
       display: 'bottom',
+      touchUi: true,
     },
     small: {
       display: 'bubble',
+      touchUi: true,
     },
     custom: {
       // Custom breakpoint

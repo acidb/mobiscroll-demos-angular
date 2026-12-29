@@ -7,6 +7,7 @@ import {
   MbscCellClickEvent,
   MbscDateType,
   MbscEventcalendarView,
+  MbscEventCreatedEvent,
   MbscEventDeletedEvent,
   MbscModule,
   Notifications,
@@ -344,6 +345,13 @@ export class AppComponent {
     } else if (this.selectedView === 'month') {
       this.setSelectedView('day', date);
     }
+  }
+
+  handleEventCreated(args: MbscEventCreatedEvent): void {
+    setTimeout(() => {
+      this.myEvents = [...this.myEvents, args.event];
+      this.cdr.markForCheck();
+    });
   }
 
   handleEventDeleted(args: MbscEventDeletedEvent): void {

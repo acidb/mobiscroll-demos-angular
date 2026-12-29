@@ -110,6 +110,7 @@ export class AppComponent {
       taskType: 'cogs',
       bufferAfter: 60,
       bufferBefore: 30,
+      color: '#239a21',
     };
   }
 }

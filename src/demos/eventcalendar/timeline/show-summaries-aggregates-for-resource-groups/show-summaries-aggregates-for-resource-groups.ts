@@ -898,6 +898,7 @@ export class AppComponent {
         aggregateEvents[(resource.id as string) + +date] = {
           id: (resource.id as string) + +date,
           isSummary: true,
+          editable: false,
           allDay: true,
           start: new Date(date),
           end: new Date(date),

@@ -10,7 +10,7 @@
               end: new Date(2020, 4, 19, 11, 45)
             </mbsc-button>
           </div>
-          <mbsc-eventcalendar [data]="dateObjEvents" [view]="myView" [selectedDate]="selectedDateObj"></mbsc-eventcalendar>
+          <mbsc-eventcalendar [data]="dateObjEvents" [view]="myView" [(selectedDate)]="selectedDateObj"></mbsc-eventcalendar>
         </div>
       </div>
       <div class="mbsc-col-sm-12 mbsc-col-md-4">
@@ -22,7 +22,7 @@
               end: '2020-05-20T13:00:00'
             </mbsc-button>
           </div>
-          <mbsc-eventcalendar [data]="dateISOEvents" [view]="myView" [selectedDate]="selectedDateISO"></mbsc-eventcalendar>
+          <mbsc-eventcalendar [data]="dateISOEvents" [view]="myView" [(selectedDate)]="selectedDateISO"></mbsc-eventcalendar>
         </div>
       </div>
       <div class="mbsc-col-sm-12 mbsc-col-md-4">
@@ -34,7 +34,7 @@
               end: moment([2020, 4, 21, 14])
             </mbsc-button>
           </div>
-          <mbsc-eventcalendar [data]="dateMomentEvents" [view]="myView" [selectedDate]="selectedDateMoment"></mbsc-eventcalendar>
+          <mbsc-eventcalendar [data]="dateMomentEvents" [view]="myView" [(selectedDate)]="selectedDateMoment"></mbsc-eventcalendar>
         </div>
       </div>
     </div>

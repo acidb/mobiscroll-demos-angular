@@ -1,5 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MbscDatepickerOptions, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
 
@@ -17,7 +18,7 @@ const maxDate = dyndatetime('y,m+6,d');
   encapsulation: ViewEncapsulation.None,
   templateUrl: './appointment-booking.html',
   standalone: true,
-  imports: [MbscModule],
+  imports: [FormsModule, MbscModule],
 })
 export class AppComponent {
   constructor(
@@ -25,7 +26,7 @@ export class AppComponent {
     private cdr: ChangeDetectorRef,
   ) {}
 
-  multiple = [dyndatetime('y,m,11'), dyndatetime('y,m,16'), dyndatetime('y,m,17')];
+  multiple = [dyndatetime('y,m+1,11'), dyndatetime('y,m+1,16'), dyndatetime('y,m+1,17')];
 
   singleLabels = [];
   singleInvalid = [];
@@ -33,6 +34,9 @@ export class AppComponent {
   datetimeInvalid = [];
   multipleLabels = [];
   multipleInvalid = [];
+  lastSingle?: Date;
+  lastDatetime?: Date;
+  lastMultiple?: Date;
 
   singleSettings: MbscDatepickerOptions = {
     display: 'inline',
@@ -41,10 +45,14 @@ export class AppComponent {
     max: maxDate,
     pages: 'auto',
     onPageLoading: (args) => {
+      this.lastSingle = args.firstDay;
       this.getPrices(args.firstDay, (bookings: any) => {
-        this.singleLabels = bookings.labels;
-        this.singleInvalid = bookings.invalid;
-        this.cdr.markForCheck();
+        // Skip a late answer for an earlier page
+        if (args.firstDay === this.lastSingle) {
+          this.singleLabels = bookings.labels;
+          this.singleInvalid = bookings.invalid;
+          this.cdr.markForCheck();
+        }
       });
     },
   };
@@ -59,10 +67,14 @@ export class AppComponent {
     maxTime: '19:59',
     stepMinute: 60,
     onPageLoading: (args) => {
+      this.lastDatetime = args.firstDay;
       this.getDatetimes(args.firstDay, (bookings: any) => {
-        this.datetimeLabels = bookings.labels;
-        this.datetimeInvalid = bookings.invalid;
-        this.cdr.markForCheck();
+        // Skip a late answer for an earlier page
+        if (args.firstDay === this.lastDatetime) {
+          this.datetimeLabels = bookings.labels;
+          this.datetimeInvalid = bookings.invalid;
+          this.cdr.markForCheck();
+        }
       });
     },
   };
@@ -75,10 +87,14 @@ export class AppComponent {
     pages: 'auto',
     selectMultiple: true,
     onPageLoading: (args) => {
+      this.lastMultiple = args.firstDay;
       this.getBookings(args.firstDay, (bookings: any) => {
-        this.multipleLabels = bookings.labels;
-        this.multipleInvalid = bookings.invalid;
-        this.cdr.markForCheck();
+        // Skip a late answer for an earlier page
+        if (args.firstDay === this.lastMultiple) {
+          this.multipleLabels = bookings.labels;
+          this.multipleInvalid = bookings.invalid;
+          this.cdr.markForCheck();
+        }
       });
     },
   };

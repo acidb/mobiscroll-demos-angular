@@ -580,9 +580,10 @@ export class AppComponent {
   }
 
   saveEvent(event: MbscCalendarEvent) {
-    const dates = this.shiftDates as Date[];
-    const start = dates[0];
-    const end = dates[1] ? dates[1] : dates[0];
+    const dates = (this.shiftDates || []) as Date[];
+    // If a date is missing, use the other one, or the event's own dates
+    const start = dates[0] || dates[1] || new Date(event.start as Date);
+    const end = dates[1] || dates[0] || new Date(event.end as Date);
 
     const shiftStart = new Date(event.start as Date);
     const shiftEnd = new Date(event.end as Date);

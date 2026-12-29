@@ -122,10 +122,8 @@ export class AppComponent {
   firstSelectedEvents: MbscCalendarEvent[] = [];
   secondSelectedEvents: MbscCalendarEvent[] = [];
   selectedEvents: MbscCalendarEvent[] = [];
-  moveEvents: MbscCalendarEvent[] = [];
-  pastedEvents: MbscCalendarEvent[] = [];
-  deletedEvents: MbscCalendarEvent[] = [];
   action: string | undefined;
+  lastChange?: { source: string; taken: MbscCalendarEvent[]; target: string; pasted: MbscCalendarEvent[] };
 
   calendarSettings: MbscEventcalendarOptions = {
     clickToCreate: true,
@@ -157,12 +155,11 @@ export class AppComponent {
       }
     },
     onEventRightClick: (args) => {
-      const activeEvents = this.activeCalendar === 'first' ? this.firstEvents : this.secondEvents;
-      if (activeEvents.length <= 1) {
+      if (!this.getActiveSelectedEvents().some((event) => event.id === args.event.id)) {
         if (this.activeCalendar === 'first') {
-          this.firstEvents = [args.event];
+          this.firstSelectedEvents = [args.event];
         } else {
-          this.secondEvents = [args.event];
+          this.secondSelectedEvents = [args.event];
         }
       }
       args.domEvent.preventDefault();
@@ -173,52 +170,40 @@ export class AppComponent {
       });
       this.menuOpen = true;
     },
-    onEventDeleted: (args: any) => {
-      const deleted: MbscCalendarEvent[] = args.events;
-      const calendar = this.activeCalendar;
-      const notDeleted = (ev: MbscCalendarEvent) => !deleted.some((event) => event.id === ev.id);
-
-      this.deletedEvents = deleted;
-      this.action = 'delete';
-
-      if (calendar === 'first') {
-        this.firstEvents = this.firstEvents.filter(notDeleted);
-      } else {
-        this.secondEvents = this.secondEvents.filter(notDeleted);
-      }
-
-      this.notify.snackbar({
-        button: {
-          action: () => {
-            if (calendar === 'first') {
-              this.firstEvents = [...this.firstEvents.filter(notDeleted), ...deleted];
-            } else {
-              this.secondEvents = [...this.secondEvents.filter(notDeleted), ...deleted];
-            }
-
-            this.deletedEvents = [];
-            this.cdr.markForCheck();
-          },
-          text: 'Undo',
-        },
-        duration: 3000,
-        message: 'Event' + (deleted.length === 1 ? '' : 's') + ' deleted',
+    onEventCreated: (args) => {
+      setTimeout(() => {
+        this.updateEvents(this.activeCalendar, (events) => [...events, args.event]);
+        this.cdr.markForCheck();
       });
-      this.dummy.nativeElement.focus();
+    },
+    onEventDeleted: (args) => {
+      this.removeEvents(args.events!);
       this.cdr.markForCheck();
     },
   };
+
+  updateEvents(calendar: string, update: (events: MbscCalendarEvent[]) => MbscCalendarEvent[]) {
+    if (calendar === 'first') {
+      this.firstEvents = update(this.firstEvents);
+    } else {
+      this.secondEvents = update(this.secondEvents);
+    }
+  }
 
   monthDiff(d1: Date, d2: Date) {
     return d2.getMonth() - d1.getMonth() + 12 * (d2.getFullYear() - d1.getFullYear());
   }
 
   pasteEvents() {
-    const activeEvents: any = this.getActiveEvents();
-    const activeSelectedEvents: any = this.selectedEvents;
-    let eventsToUpdate = [...activeEvents];
-    if (activeSelectedEvents.length > 0) {
-      for (const event of activeSelectedEvents) {
+    const isCut = this.action === 'cut';
+    const source = this.cutCalendar;
+    const target = this.activeCalendar;
+    const selected = this.selectedEvents;
+    const isSelected = (ev: MbscCalendarEvent) => selected.some((event) => event.id === ev.id);
+    // A cut event can only be pasted while it is still in its calendar
+    const events = isCut ? (source === 'first' ? this.firstEvents : this.secondEvents).filter(isSelected) : selected;
+    if (events.length > 0) {
+      const pasted = events.map((event: any) => {
         const newEvent = Object.assign({}, event);
         const startDate: any = new Date(event.start);
         const endDate: any = new Date(event.end);
@@ -229,122 +214,55 @@ export class AppComponent {
 
         delete newEvent.id;
 
-        eventsToUpdate = [...eventsToUpdate, newEvent];
-
-        this.pastedEvents = [...this.pastedEvents, newEvent];
-      }
-
-      if (this.activeCalendar === 'first') {
-        this.firstEvents = eventsToUpdate;
-      } else {
-        this.secondEvents = eventsToUpdate;
-      }
-
-      if (this.action === 'cut') {
-        let cutEvs = this.cutCalendar === 'first' ? this.firstEvents : this.secondEvents;
-        this.moveEvents = [...this.selectedEvents];
-        for (const event of this.selectedEvents) {
-          cutEvs = cutEvs.filter((ev) => ev.id !== event.id);
-        }
-        if (this.cutCalendar === 'first') {
-          this.firstEvents = cutEvs;
-        } else {
-          this.secondEvents = cutEvs;
-        }
-
-        this.notify.snackbar({
-          button: {
-            action: () => {
-              let revertEvs = this.cutCalendar === 'first' ? this.firstEvents : this.secondEvents;
-              for (const event of this.moveEvents) {
-                revertEvs = [...revertEvs, event];
-              }
-              if (this.cutCalendar === 'first') {
-                this.firstEvents = revertEvs;
-              } else {
-                this.secondEvents = revertEvs;
-              }
-
-              let cutEvs = this.getActiveEvents();
-              for (const event of this.pastedEvents) {
-                cutEvs = cutEvs.filter((ev) => ev.id !== event.id);
-              }
-              if (this.activeCalendar === 'first') {
-                this.firstEvents = cutEvs;
-              } else {
-                this.secondEvents = cutEvs;
-              }
-
-              this.notify.toast({
-                message: 'Event' + (this.selectedEvents.length === 1 ? '' : 's') + ' reverted',
-              });
-              this.cdr.markForCheck();
-            },
-            text: 'Undo',
-          },
-          duration: 3000,
-          message: 'Event' + (this.selectedEvents.length === 1 ? '' : 's') + ' pasted',
-        });
-        this.dummy.nativeElement.focus();
-      } else {
-        this.notify.toast({
-          message: 'Event' + (activeSelectedEvents.length === 1 ? '' : 's') + ' pasted',
-        });
-      }
-      if (this.action !== 'copy') {
-        this.selectedEvents = [];
-      }
-    }
-  }
-
-  getActiveEvents() {
-    return this.activeCalendar === 'first' ? this.firstEvents : this.secondEvents;
-  }
-
-  getActiveSelectedEvents() {
-    return this.activeCalendar === 'first' ? this.firstSelectedEvents : this.secondSelectedEvents;
-  }
-
-  deleteEvents() {
-    const activeEvents = this.getActiveEvents();
-    let eventsToUpdate = [...activeEvents];
-    this.action = 'delete';
-    const activeSelectedEvents = this.getActiveSelectedEvents();
-
-    if (activeSelectedEvents.length > 0) {
-      this.deletedEvents = activeSelectedEvents;
-
-      for (const event of activeSelectedEvents) {
-        eventsToUpdate = eventsToUpdate.filter((ev) => ev.id !== event.id);
-      }
-
-      if (this.activeCalendar === 'first') {
-        this.firstEvents = eventsToUpdate;
-      } else {
-        this.secondEvents = eventsToUpdate;
-      }
-
-      this.notify.snackbar({
-        button: {
-          action: () => {
-            for (const event of activeSelectedEvents) {
-              eventsToUpdate = [...eventsToUpdate, event];
-            }
-            if (this.activeCalendar === 'first') {
-              this.firstEvents = eventsToUpdate;
-            } else {
-              this.secondEvents = eventsToUpdate;
-            }
-            this.deletedEvents = [];
-            this.cdr.markForCheck();
-          },
-          text: 'Undo',
-        },
-        duration: 3000,
-        message: 'Event' + (activeSelectedEvents.length === 1 ? '' : 's') + ' deleted',
+        return newEvent;
       });
+      const message = 'Event' + (pasted.length === 1 ? '' : 's') + ' pasted';
+
+      this.updateEvents(target, (prevEvents) => [...prevEvents, ...pasted]);
+      this.lastChange = { source, taken: isCut ? events : [], target, pasted };
+
+      if (isCut) {
+        this.updateEvents(source, (prevEvents) => prevEvents.filter((ev) => !isSelected(ev)));
+        this.selectedEvents = [];
+        this.offerUndo(message);
+      } else {
+        this.notify.toast({ message });
+      }
       this.dummy.nativeElement.focus();
     }
+  }
+
+  // The selected events that are still in the calendar
+  getActiveSelectedEvents() {
+    const isFirst = this.activeCalendar === 'first';
+    const events = isFirst ? this.firstEvents : this.secondEvents;
+    const selected = isFirst ? this.firstSelectedEvents : this.secondSelectedEvents;
+    return events.filter((ev) => selected.some((event) => event.id === ev.id));
+  }
+
+  removeEvents(deleted: MbscCalendarEvent[]) {
+    const calendar = this.activeCalendar;
+    const isDeleted = (ev: MbscCalendarEvent) => deleted.some((event) => event.id === ev.id);
+    const taken = (calendar === 'first' ? this.firstEvents : this.secondEvents).filter(isDeleted);
+    if (taken.length > 0) {
+      this.updateEvents(calendar, (events) => events.filter((ev) => !isDeleted(ev)));
+      this.lastChange = { source: calendar, taken, target: calendar, pasted: [] };
+      this.offerUndo('Event' + (taken.length === 1 ? '' : 's') + ' deleted');
+      this.dummy.nativeElement.focus();
+    }
+  }
+
+  offerUndo(message: string) {
+    this.notify.snackbar({
+      button: {
+        action: () => {
+          this.undoEvents();
+        },
+        text: 'Undo',
+      },
+      duration: 3000,
+      message,
+    });
   }
 
   activateAction(type: string) {
@@ -358,84 +276,45 @@ export class AppComponent {
   }
 
   copyEvents() {
-    if (this.activeCalendar === 'first') {
-      if (this.firstSelectedEvents.length > 0) {
-        this.action = 'copy';
-        this.selectedEvents = this.firstSelectedEvents;
-        this.activateAction('copy');
-      }
-    } else {
-      if (this.secondSelectedEvents.length > 0) {
-        this.action = 'copy';
-        this.selectedEvents = this.secondSelectedEvents;
-        this.activateAction('copy');
-      }
+    const events = this.getActiveSelectedEvents();
+    if (events.length > 0) {
+      this.action = 'copy';
+      this.selectedEvents = events;
+      this.activateAction('copy');
     }
   }
 
   cutEvents() {
-    if (this.activeCalendar === 'first') {
-      if (this.firstSelectedEvents.length > 0) {
-        this.action = 'cut';
-        this.selectedEvents = this.firstSelectedEvents;
-        this.cutCalendar = this.activeCalendar;
-        this.activateAction('cut');
-        this.deletedEvents = [];
-      }
-    } else {
-      if (this.secondSelectedEvents.length > 0) {
-        this.action = 'cut';
-        this.selectedEvents = this.secondSelectedEvents;
-        this.cutCalendar = this.activeCalendar;
-        this.activateAction('cut');
-        this.deletedEvents = [];
-      }
+    const events = this.getActiveSelectedEvents();
+    if (events.length > 0) {
+      this.action = 'cut';
+      this.lastChange = undefined;
+      this.selectedEvents = events;
+      this.cutCalendar = this.activeCalendar;
+      this.activateAction('cut');
     }
   }
 
+  // Undo the last delete or paste
   undoEvents() {
-    const activeEvents = this.getActiveEvents();
-    let eventsToUpdate = [...activeEvents];
-    if (this.action === 'delete') {
-      for (const event of this.deletedEvents) {
-        eventsToUpdate = [...eventsToUpdate, event];
+    const change = this.lastChange;
+    if (change) {
+      this.updateEvents(change.target, (events) => events.filter((ev) => !change.pasted.some((event) => event.id === ev.id)));
+      this.updateEvents(change.source, (events) => [...events, ...change.taken]);
+      if (change.pasted.length > 0) {
+        this.notify.toast({
+          message: 'Event' + (change.pasted.length === 1 ? '' : 's') + ' reverted',
+        });
       }
-      if (this.activeCalendar === 'first') {
-        this.firstEvents = eventsToUpdate;
-      } else {
-        this.secondEvents = eventsToUpdate;
-      }
-      this.deletedEvents = [];
-    } else if (this.action === 'cut') {
-      let revertEvs = this.cutCalendar === 'first' ? this.firstEvents : this.secondEvents;
-      for (const event of this.moveEvents) {
-        revertEvs = [...revertEvs, event];
-      }
-      if (this.cutCalendar === 'first') {
-        this.firstEvents = revertEvs;
-      } else {
-        this.secondEvents = revertEvs;
-      }
-
-      let cutEvs = this.getActiveEvents();
-      for (const event of this.pastedEvents) {
-        cutEvs = cutEvs.filter((ev) => ev.id !== event.id);
-      }
-      if (this.activeCalendar === 'first') {
-        this.firstEvents = cutEvs;
-      } else {
-        this.secondEvents = cutEvs;
-      }
-
-      this.cutEvents();
-      this.pastedEvents = [];
+      this.lastChange = undefined;
+      this.cdr.markForCheck();
     }
   }
 
   detectAction(key: string) {
     switch (key) {
       case 'delete': // Delete
-        this.deleteEvents();
+        this.removeEvents(this.getActiveSelectedEvents());
         break;
       case 'c': // Copy
         this.copyEvents();
@@ -456,6 +335,7 @@ export class AppComponent {
     touchUi: false,
     showInput: false,
     display: 'anchored',
+    focusTrap: false,
     buttons: [],
     onChange: (args: any) => {
       this.detectAction(args.value);

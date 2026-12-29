@@ -1,5 +1,11 @@
 <mbsc-page>
-  <mbsc-datepicker [controls]="['calendar']" select="range" display="inline" calendarType="month" [pages]="2"></mbsc-datepicker>
+  <mbsc-datepicker
+    [controls]="['calendar']"
+    select="range"
+    display="inline"
+    calendarType="month"
+    [responsive]="{ xsmall: { pages: 1 }, small: { pages: 2 } }"
+  ></mbsc-datepicker>
   <mbsc-datepicker [controls]="['date']" select="range" display="inline"></mbsc-datepicker>
   <mbsc-datepicker
     [controls]="['calendar']"

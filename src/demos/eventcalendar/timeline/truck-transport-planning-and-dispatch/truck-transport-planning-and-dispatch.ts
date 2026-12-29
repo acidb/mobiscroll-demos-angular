@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import {
   formatDate,
   MbscCalendarEvent,
+  MbscDatepicker,
   MbscDateType,
   MbscEventcalendar,
   MbscEventcalendarView,
@@ -34,6 +35,7 @@ export class AppComponent implements OnInit, OnDestroy {
   @ViewChild('calendar') calendarRef!: MbscEventcalendar;
   @ViewChild('filterPopup') filterPopupRef!: MbscPopup;
   @ViewChild('rangePopup') rangePopupRef!: MbscPopup;
+  @ViewChild('rangeCalendar') rangeCalendarRef!: MbscDatepicker;
 
   constructor(
     private notify: Notifications,
@@ -803,8 +805,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private currentViewEnd = new Date(this.today.getTime() + 7 * 24 * 60 * 60 * 1000);
   private currentRangeStart = this.today;
   private currentRangeDays = 7;
-  private pendingRangeStart = this.today;
-  private pendingRangeDays = 7;
+  private currentRangePreset = '7';
   private refreshInterval: any;
   private searchTimeout: any;
 
@@ -825,7 +826,7 @@ export class AppComponent implements OnInit, OnDestroy {
   tempFilters: Record<string, boolean> = {};
   rangeSelectValue = '7';
   rangeInputsDisabled = true;
-  calendarRangeValue: Date[] = [];
+  calendarRangeValue: (Date | null)[] | null = [];
   rangeSelectorData = [
     { value: 'custom', text: 'Custom' },
     { value: '7', text: 'Next 7 days' },
@@ -852,7 +853,7 @@ export class AppComponent implements OnInit, OnDestroy {
       ],
     },
     custom: {
-      breakpoint: 575,
+      breakpoint: 576,
       buttons: [],
       display: 'anchored',
       touchUi: false,
@@ -893,7 +894,7 @@ export class AppComponent implements OnInit, OnDestroy {
     this.calendarInvalid = [...this.maintenanceInvalids];
 
     this.setEventData(this.externalEvents);
-    const end = new Date(this.today.getTime() + 6 * 24 * 60 * 60 * 1000);
+    const end = this.getRangeEnd(this.today, 7);
     this.calendarRangeValue = [this.today, end];
 
     this.rangeLabel = this.formatRangeLabel(this.today, 7);
@@ -1156,8 +1157,12 @@ export class AppComponent implements OnInit, OnDestroy {
     return h + ' h ' + m + ' min';
   }
 
+  private getRangeEnd(start: Date, days: number): Date {
+    return new Date(start.getFullYear(), start.getMonth(), start.getDate() + days - 1);
+  }
+
   private formatRangeLabel(start: Date, days: number): string {
-    const end = new Date(start.getTime() + (days - 1) * 24 * 60 * 60 * 1000);
+    const end = this.getRangeEnd(start, days);
     return formatDate('MMM D', start) + ' – ' + formatDate('MMM D, YYYY', end);
   }
 
@@ -1359,15 +1364,30 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   openRangePopup(): void {
+    // Go back to the applied range, a cancelled one is forgotten
+    this.calendarRangeValue = [this.currentRangeStart, this.getRangeEnd(this.currentRangeStart, this.currentRangeDays)];
+    this.rangeSelectValue = this.currentRangePreset;
+    this.rangeInputsDisabled = this.currentRangePreset !== 'custom';
+    this.rangeCalendarRef.setActiveDate('start');
     this.rangePopupRef.open();
   }
 
   applyPendingRange(): void {
-    this.currentRangeStart = this.pendingRangeStart;
-    this.currentRangeDays = this.pendingRangeDays;
-    this.applyDaysRange(this.currentRangeDays, this.currentRangeStart);
-    this.rangeLabel = this.formatRangeLabel(this.currentRangeStart, this.currentRangeDays);
-    this.refreshJobList();
+    const dates = this.calendarRangeValue || [];
+    const start = dates[0] || dates[1];
+    const end = dates[1] || dates[0];
+
+    // The board always shows a range, an empty one changes nothing
+    if (start && end) {
+      const rangeEnd = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+
+      this.currentRangeStart = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+      this.currentRangeDays = Math.round((rangeEnd.getTime() - this.currentRangeStart.getTime()) / (24 * 60 * 60 * 1000)) + 1;
+      this.currentRangePreset = this.rangeSelectValue;
+      this.applyDaysRange(this.currentRangeDays, this.currentRangeStart);
+      this.rangeLabel = this.formatRangeLabel(this.currentRangeStart, this.currentRangeDays);
+      this.refreshJobList();
+    }
     this.rangePopupRef.close();
   }
 
@@ -1377,25 +1397,13 @@ export class AppComponent implements OnInit, OnDestroy {
       this.rangeInputsDisabled = false;
     } else {
       this.rangeInputsDisabled = true;
-      this.pendingRangeDays = +val;
-      this.pendingRangeStart = this.today;
-      const end = new Date(this.today.getTime() + (this.pendingRangeDays - 1) * 24 * 60 * 60 * 1000);
-      this.calendarRangeValue = [this.today, end];
+      this.calendarRangeValue = [this.today, this.getRangeEnd(this.today, +val)];
     }
   }
 
-  onCalendarRangeChange(args: any): void {
-    const dates = args.value;
-    if (dates) {
-      this.rangeInputsDisabled = false;
-      this.rangeSelectValue = 'custom';
-      if (dates[0] && dates[1]) {
-        const start = new Date(dates[0]);
-        const end = new Date(dates[1]);
-        this.pendingRangeStart = start;
-        this.pendingRangeDays = Math.round((end.getTime() - start.getTime()) / (24 * 60 * 60 * 1000)) + 1;
-      }
-    }
+  onCalendarRangeChange(): void {
+    this.rangeInputsDisabled = false;
+    this.rangeSelectValue = 'custom';
   }
 
   goLive(): void {

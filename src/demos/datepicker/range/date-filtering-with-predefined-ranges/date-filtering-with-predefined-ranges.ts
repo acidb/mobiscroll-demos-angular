@@ -2,6 +2,7 @@ import { AfterViewInit, ChangeDetectorRef, Component, OnInit, ViewChild, ViewEnc
 import { FormsModule } from '@angular/forms';
 import {
   formatDate,
+  MbscDatepicker,
   MbscDatepickerOptions,
   MbscDateType,
   MbscInput,
@@ -40,13 +41,18 @@ export class AppComponent implements OnInit, AfterViewInit {
   @ViewChild('popup', { static: false })
   popup!: MbscPopup;
 
+  @ViewChild('calendar', { static: false })
+  calendar!: MbscDatepicker;
+
   @ViewChild('input', { static: false })
   input!: MbscInput;
 
   inputElm!: HTMLElement;
   dateInput = '';
   selected = 'custom';
-  selectedDate: MbscDateType[] = [startDate, endDate];
+  selectedDate: MbscDateType[] | null = [startDate, endDate];
+  appliedPreset = 'custom';
+  appliedRange: MbscDateType[] | null = [startDate, endDate];
   disableInput = false;
 
   respPopup: Record<string, MbscPopupOptions & { breakpoint?: number }> = {
@@ -56,16 +62,13 @@ export class AppComponent implements OnInit, AfterViewInit {
       buttons: [
         {
           text: 'Apply',
-          handler: () => {
-            this.changeInputValue(this.selectedDate[0] as string, (this.selectedDate[1] || this.selectedDate[0]) as string);
-            this.popup.close();
-          },
+          handler: () => this.applyClick(),
         },
         'cancel',
       ],
     },
     custom: {
-      breakpoint: 559,
+      breakpoint: 576,
       buttons: [],
       display: 'anchored',
       anchorAlign: 'start',
@@ -169,7 +172,6 @@ export class AppComponent implements OnInit, AfterViewInit {
     display: 'inline',
     showRangeLabels: false,
     pages: 'auto',
-    returnFormat: 'iso8601',
     showOnClick: false,
     showOnFocus: false,
     onChange: () => {
@@ -179,20 +181,30 @@ export class AppComponent implements OnInit, AfterViewInit {
   };
 
   inputClick(): void {
+    // Go back to the applied range, a cancelled one is forgotten
+    this.selected = this.appliedPreset;
+    this.selectedDate = this.appliedRange;
+    this.disableInput = this.appliedPreset !== 'custom';
+    this.calendar.setActiveDate('start');
     this.popup.open();
   }
 
-  changeInputValue(start: string, end: string): void {
+  changeInputValue(start: MbscDateType, end: MbscDateType): void {
     const locale = options.locale || {};
     const dateFormat = locale.dateFormat || 'MM/DD/YYYY';
 
-    this.dateInput = formatDate(dateFormat, new Date(start)) + ' - ' + formatDate(dateFormat, new Date(end));
+    // An empty range means no filter
+    this.dateInput = start ? formatDate(dateFormat, new Date(start as Date)) + ' - ' + formatDate(dateFormat, new Date(end as Date)) : '';
   }
 
   applyClick(): void {
-    const date = this.selectedDate;
+    const date = this.selectedDate || [];
+    const start = date[0] || date[1];
+    const end = date[1] || date[0];
 
-    this.changeInputValue(date[0] as string, (date[1] || date[0]) as string);
+    this.changeInputValue(start, end);
+    this.appliedPreset = this.selected;
+    this.appliedRange = start ? [start, end] : null;
     this.popup.close();
   }
 

@@ -47,6 +47,12 @@ export class AppComponent implements OnInit {
       title: 'New Event',
       tasks: ['Default task'],
     }),
+    onEventCreated: (args) => {
+      setTimeout(() => {
+        this.myEvents = [...this.myEvents, args.event];
+        this.cdr.markForCheck();
+      });
+    },
     onEventDeleted: (args) => {
       setTimeout(() => {
         this.myEvents = this.myEvents.filter((event) => event.id !== args.event.id);

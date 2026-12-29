@@ -20,17 +20,17 @@
 </ng-template>
 
 <ng-template #bufferBefore let-data>
-  <div class="md-buffer md-after-buffer" [ngStyle]="{background: data.original.color}">
-    Inspection
-    <span class="md-buffer-time">{{ data.original.bufferAfter}}min</span>
+  <div class="md-buffer md-before-buffer" [ngStyle]="{background: data.original.color}">
+    Prep
+    <span class="md-buffer-time">{{data.original.bufferBefore}} min</span>
     <div class="md-buffer-tail" [ngStyle]="{background: data.original.color}"></div>
   </div>
 </ng-template>
 
 <ng-template #bufferAfter let-data>
   <div class="md-buffer md-after-buffer" [ngStyle]="{background: data.original.color}">
-    Prep
-    <span class="md-buffer-time">{{ data.original.bufferBefore}}min</span>
+    Inspection
+    <span class="md-buffer-time">{{data.original.bufferAfter}} min</span>
     <div class="md-buffer-tail" [ngStyle]="{background: data.original.color}"></div>
   </div>
 </ng-template>

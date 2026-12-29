@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
-import { formatDate, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
+import { formatDate, MbscModule, parseDate, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
 
 setOptions({
@@ -203,6 +203,7 @@ export class AppComponent implements OnInit {
       let endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0);
 
       for (const price of prices) {
+        const priceDate = parseDate('YYYY-M-D', price.date, {});
         const booked = bookings.find((b: { checkIn: any }) => formatDate('YYYY-M-D', new Date(b.checkIn)) === price.date);
         if (booked) {
           const checkIn = new Date(booked.checkIn);
@@ -220,9 +221,9 @@ export class AppComponent implements OnInit {
             end: newCheckOut,
           });
           endDate = checkOut;
-        } else if (new Date(price.date) >= endDate) {
+        } else if (priceDate >= endDate) {
           labels.push({
-            date: new Date(price.date),
+            date: priceDate,
             title: price.text,
             textColor: price.textColor,
           });

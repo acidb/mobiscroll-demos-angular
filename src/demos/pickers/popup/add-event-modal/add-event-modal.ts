@@ -92,6 +92,7 @@ export class AppComponent {
     select: 'range',
     showRangeLabels: false,
     touchUi: true,
+    showOverlay: false,
     display: 'anchored',
   };
 
@@ -113,7 +114,7 @@ export class AppComponent {
             allDay: this.popupEventAllDay,
             status: this.popupEventStatus,
             start: this.popupEventDates[0],
-            end: this.popupEventDates[1],
+            end: this.popupEventDates[1] || this.popupEventDates[0],
           };
 
           this.myEvents = [...this.myEvents, newEvent];

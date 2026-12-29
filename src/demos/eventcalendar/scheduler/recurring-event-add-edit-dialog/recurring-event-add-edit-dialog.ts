@@ -55,24 +55,10 @@ const days = [
   },
 ];
 
-const ordinalList: any = { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth' };
+const ordinalList: any = { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth', 5: 'fifth' };
 
 function getWeekDayNum(date: Date): number {
-  const year = date.getFullYear();
-  const month = date.getMonth();
-  const firstDayOfMonth = new Date(year, month, 1);
-  const lastDayOfMonth = new Date(year, month + 1, 0);
-  let count = 0;
-
-  for (let d = firstDayOfMonth; d < lastDayOfMonth; d.setDate(d.getDate() + 7)) {
-    if (date >= d) {
-      count++;
-    } else {
-      break;
-    }
-  }
-
-  return Math.max(1, count);
+  return Math.ceil(date.getDate() / 7);
 }
 
 @Component({
@@ -303,9 +289,9 @@ export class AppComponent implements OnInit {
       if (event.recurring) {
         this.originalRecurringEvent = args.oldEvent;
         // We need this on delete
-        this.tempEvent = event;
+        this.tempEvent = args.oldEventOccurrence;
         this.eventOccurrence = args.oldEventOccurrence;
-        if (args.domEvent.keyCode === 46) {
+        if (args.isDelete) {
           this.recurringActionText = 'Delete';
           this.recurringDelete = true;
           this.recurringEditModePopup.open();
@@ -488,26 +474,21 @@ export class AppComponent implements OnInit {
   };
   isEdit = false;
   deleteRecurringEvent(): void {
-    switch (this.recurringEditMode) {
-      case 'following': {
-        let followingExceptions = this.tempEvent.recurringException || [];
-        followingExceptions = [...followingExceptions, this.tempEvent.start];
-        this.originalRecurringEvent.recurringException = followingExceptions;
-        this.originalRecurringEvent.recurring.until = this.tempEvent.start;
-        this.myEvents = [...this.myEvents];
-        break;
+    const event = this.tempEvent;
+    if (this.recurringEditMode === 'all') {
+      this.deleteEvent(event);
+    } else {
+      const updatedEvent = { ...this.originalRecurringEvent };
+      if (this.recurringEditMode === 'following') {
+        updatedEvent.recurring = {
+          ...updatedEvent.recurring,
+          // The end date is included, so end the series right before the deleted event
+          until: new Date(+new Date(event.start) - 1),
+        };
+      } else {
+        updatedEvent.recurringException = [...(event.recurringException || []), event.start];
       }
-      case 'all':
-        this.myEvents = this.myEvents.filter((item) => item.id !== this.tempEvent.id);
-        break;
-      case 'current':
-      default: {
-        let currentExceptions = this.tempEvent.recurringException || [];
-        currentExceptions = [...currentExceptions, this.tempEvent.start];
-        this.originalRecurringEvent.recurringException = currentExceptions;
-        this.myEvents = [...this.myEvents];
-        break;
-      }
+      this.myEvents = this.myEvents.map((item) => (item.id === event.id ? updatedEvent : item));
     }
     this.popup.close();
     this.recurringEditModePopup.close();
@@ -523,114 +504,71 @@ export class AppComponent implements OnInit {
   }
   getCustomRule(): any {
     let recurringRule: any;
-    const d = this.editFromPopup ? this.popupEventDates[0] : new Date(this.tempEvent.start);
+    const d = new Date(this.tempEvent.start);
     const weekday = d.getDay();
     const monthday = d.getDate();
     const weekNr = getWeekDayNum(d);
 
-    if (this.editFromPopup && this.tempEvent.start && this.tempEvent.recurring) {
-      switch (this.selectedRepeat) {
-        default:
-        case 'daily':
-          recurringRule = {
-            repeat: 'daily',
-          };
-          break;
-        case 'weekly':
-          recurringRule = {
-            repeat: 'weekly',
-            weekDays: days[weekday].short,
-          };
-          break;
-        case 'monthly':
-          recurringRule = {
-            repeat: 'monthly',
-            day: monthday,
-          };
-          break;
-        case 'monthly-pos':
-          recurringRule = {
-            repeat: 'monthly',
-            weekDays: days[weekday].short,
-            pos: weekNr,
-          };
-          break;
-        case 'yearly':
-          recurringRule = {
-            repeat: 'yearly',
-            day: monthday,
-            month: d.getMonth() + 1,
-          };
-          break;
-        case 'yearly-pos':
-          recurringRule = {
-            repeat: 'yearly',
-            month: d.getMonth() + 1,
-            weekDays: days[weekday].short,
-            pos: weekNr,
-          };
-          break;
-      }
-    } else {
-      switch (this.selectedRepeat) {
-        case 'daily':
-          recurringRule = { repeat: 'daily' };
-          break;
-        case 'weekly':
-          recurringRule = { repeat: 'weekly', weekDays: days[d.getDay()].short };
-          break;
-        case 'monthly':
-          recurringRule = { repeat: 'monthly', day: d.getDate() };
-          break;
-        case 'monthly-pos':
-          recurringRule = { repeat: 'monthly', weekDays: days[weekday].short, pos: weekNr };
-          break;
-        case 'yearly':
-          recurringRule = { repeat: 'yearly', month: d.getMonth() + 1 };
-          break;
-        case 'yearly-pos':
-          recurringRule = { repeat: 'yearly', month: d.getMonth() + 1, weekDays: days[weekday].short, pos: weekNr };
-          break;
-        case 'weekday':
-          recurringRule = { repeat: 'weekly', weekDays: 'MO,TU,WE,TH,FR' };
-          break;
-        case 'custom':
-        case 'custom-value':
-          recurringRule = {
-            repeat: this.repeatType,
-            interval: this.repeatNr,
-          };
-          switch (this.repeatType) {
-            case 'weekly':
-              recurringRule.weekDays = this.weekDays.join(',');
-              break;
-            case 'monthly':
-              recurringRule.day = this.monthlyDay;
-              break;
-            case 'yearly':
-              recurringRule.day = this.yearlyDay;
-              recurringRule.month = this.selectedMonth;
-              break;
-          }
+    switch (this.selectedRepeat) {
+      case 'daily':
+        recurringRule = { repeat: 'daily' };
+        break;
+      case 'weekly':
+        recurringRule = { repeat: 'weekly', weekDays: days[weekday].short };
+        break;
+      case 'monthly':
+        recurringRule = { repeat: 'monthly', day: monthday };
+        break;
+      case 'monthly-pos':
+        recurringRule = { repeat: 'monthly', weekDays: days[weekday].short, pos: weekNr };
+        break;
+      case 'yearly':
+        recurringRule = { repeat: 'yearly', day: monthday, month: d.getMonth() + 1 };
+        break;
+      case 'yearly-pos':
+        recurringRule = { repeat: 'yearly', month: d.getMonth() + 1, weekDays: days[weekday].short, pos: weekNr };
+        break;
+      case 'weekday':
+        recurringRule = { repeat: 'weekly', weekDays: 'MO,TU,WE,TH,FR' };
+        break;
+      case 'custom':
+      case 'custom-value':
+        recurringRule = {
+          repeat: this.repeatType,
+          interval: this.repeatNr,
+        };
+        switch (this.repeatType) {
+          case 'weekly':
+            recurringRule.weekDays = this.weekDays.join(',');
+            break;
+          case 'monthly':
+            recurringRule.day = this.monthlyDay;
+            break;
+          case 'yearly':
+            recurringRule.day = this.yearlyDay;
+            recurringRule.month = this.selectedMonth;
+            break;
+        }
 
-          switch (this.condition) {
-            case 'until':
-              recurringRule.until = this.untilDate;
-              break;
-            case 'count':
-              recurringRule.count = this.occurrences;
-              break;
-          }
-          break;
-      }
+        switch (this.condition) {
+          case 'until':
+            recurringRule.until = this.untilDate;
+            break;
+          case 'count':
+            recurringRule.count = this.occurrences;
+            break;
+        }
+        break;
     }
     return recurringRule;
   }
   setTempEvent(): void {
+    const dates = this.popupEventDates || [];
     this.tempEvent.title = this.popupEventTitle;
     this.tempEvent.description = this.popupEventDescription;
-    this.tempEvent.start = this.popupEventDates[0];
-    this.tempEvent.end = this.popupEventDates[1];
+    // If a date is missing, use the other one, or the event's own dates
+    this.tempEvent.start = dates[0] || dates[1] || this.tempEvent.start;
+    this.tempEvent.end = dates[1] || dates[0] || this.tempEvent.end;
     this.tempEvent.allDay = this.popupEventAllDay;
     this.tempEvent.recurring = this.getCustomRule();
   }
@@ -682,14 +620,13 @@ export class AppComponent implements OnInit {
     this.repeatData = this.repeatData.filter((item) => item.value !== 'custom-value');
   }
 
-  updateCustomForm(): void {
-    const d = new Date(this.tempEvent.start);
+  // Update select texts by selected date
+  updateRepeatTexts(d: Date): void {
     const weekday = d.getDay();
     const monthday = d.getDate();
     const newData = [...this.repeatData];
     const weekNr = getWeekDayNum(d);
 
-    // Update select texts by selected date
     for (const item of newData) {
       switch (item.value) {
         case 'weekly':
@@ -705,24 +642,37 @@ export class AppComponent implements OnInit {
           item.text = 'Monthly on the ' + ordinalList[weekNr] + ' ' + days[weekday].name;
           break;
         case 'yearly-pos':
-          item.text = 'Annually on the ' + ordinalList[weekNr] + ' ' + days[weekday].name + ' of ' + this.months[d.getMonth()];
+          item.text = 'Annually on the ' + ordinalList[weekNr] + ' ' + days[weekday].name + ' of ' + this.months[d.getMonth()].text;
           break;
         default:
       }
     }
 
     this.repeatData = newData;
+  }
+
+  onDatesChange(args: any): void {
+    const dates = args.value || [];
+    this.updateRepeatTexts(new Date(dates[0] || dates[1] || this.tempEvent.start));
+  }
+
+  updateCustomForm(): void {
+    this.updateRepeatTexts(new Date(this.tempEvent.start));
 
     const rec = this.tempEvent.recurring;
 
     if (rec) {
       this.repeatType = rec.repeat;
       this.weekDays = rec.repeat === 'weekly' ? rec.weekDays.split(',') : ['SU'];
-      if (rec.interval) {
+      this.repeatNr = rec.interval || 1;
+      this.monthlyDay = rec.day || 1;
+      this.yearlyDay = rec.day || 1;
+      this.selectedMonth = rec.month || 1;
+      this.occurrences = rec.count || 10;
+      this.condition = rec.until ? 'until' : rec.count ? 'count' : 'never';
+      if (rec.interval || rec.count || rec.until || (this.weekDays.length > 1 && rec.weekDays !== 'MO,TU,WE,TH,FR')) {
         // Set custom text
         let customText = '';
-
-        this.repeatNr = rec.interval;
 
         switch (rec.repeat) {
           case 'daily':
@@ -733,28 +683,20 @@ export class AppComponent implements OnInit {
             customText += ' on ' + rec.weekDays;
             break;
           case 'monthly':
-            this.monthlyDay = rec.day;
             customText = this.repeatNr > 1 ? 'Every ' + this.repeatNr + ' months' : 'Monthly';
             customText += ' on day ' + this.monthlyDay;
             break;
           case 'yearly':
-            this.yearlyDay = rec.day;
-            this.selectedMonth = rec.month;
-            customText = this.repeatNr > 1 ? 'Every ' + this.repeatNr + ' years' : 'Annualy';
+            customText = this.repeatNr > 1 ? 'Every ' + this.repeatNr + ' years' : 'Annually';
             customText += ' on ' + this.months[this.selectedMonth - 1].text + ' ' + this.yearlyDay;
             break;
         }
 
         if (rec.until) {
-          this.condition = 'until';
           this.untilDate = rec.until;
           customText += ' until ' + formatDate('MMMM D, YYYY', new Date(this.untilDate));
         } else if (rec.count) {
-          this.condition = 'count';
-          this.occurrences = rec.count;
           customText += ', ' + this.occurrences + ' times';
-        } else {
-          this.condition = 'never';
         }
 
         // Add custom value
@@ -764,7 +706,7 @@ export class AppComponent implements OnInit {
       } else if (rec.weekDays === 'MO,TU,WE,TH,FR') {
         this.selectedRepeat = 'weekday';
       } else {
-        this.selectedRepeat = rec.repeat;
+        this.selectedRepeat = rec.repeat + (rec.pos ? '-pos' : '');
       }
     } else {
       this.resetCustomValues();
@@ -804,7 +746,7 @@ export class AppComponent implements OnInit {
     let nextYear = 0;
 
     // Navigate the calendar to the correct view
-    if (rec && rec.repeat === 'yearly') {
+    if (rec && rec.repeat === 'yearly' && rec.day) {
       if (d.getMonth() + 1 > +rec.month && d.getDay() > +rec.day) {
         nextYear = 1;
       }

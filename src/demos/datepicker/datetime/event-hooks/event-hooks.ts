@@ -37,18 +37,6 @@ export class AppComponent {
     // Your custom event handler goes here
   }
 
-  onPageChange(): void {
-    // Your custom event handler goes here
-  }
-
-  onPageLoaded(): void {
-    // Use it to inject custom markup & attach custom listeners
-  }
-
-  onPageLoading(): void {
-    // Use it to load data on demand
-  }
-
   onTempChange(): void {
     // Logic for temporary value change
   }

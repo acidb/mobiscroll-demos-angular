@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, ViewEncapsulation } from '@angular/core';
+import { ChangeDetectorRef, Component, ViewEncapsulation } from '@angular/core';
 import { formatDate, MbscCalendarEvent, MbscEventcalendarOptions, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
 
@@ -17,6 +17,8 @@ setOptions({
   imports: [CommonModule, MbscModule],
 })
 export class AppComponent {
+  constructor(private cdr: ChangeDetectorRef) {}
+
   shifts: MbscCalendarEvent[] = [
     {
       start: dyndatetime('y,m,d-2,7'),
@@ -188,6 +190,18 @@ export class AppComponent {
         name: 'Afternoon',
       },
     ],
+    onEventCreated: (args) => {
+      setTimeout(() => {
+        this.shifts = [...this.shifts, args.event];
+        this.cdr.markForCheck();
+      });
+    },
+    onEventDeleted: (args) => {
+      setTimeout(() => {
+        this.shifts = this.shifts.filter((shift) => shift.id !== args.event.id);
+        this.cdr.markForCheck();
+      });
+    },
     onEventUpdate: (args: any) => {
       const event = args.event;
       const index = this.shifts.findIndex((x) => x.id === event.id);

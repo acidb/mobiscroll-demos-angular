@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MbscCalendarEvent, MbscEventcalendarView, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
+import { MbscCalendarEvent, MbscDateType, MbscEventcalendarView, MbscModule, setOptions /* localeImport */ } from '@mobiscroll/angular';
 import moment from 'moment';
 
 setOptions({
@@ -16,9 +16,9 @@ setOptions({
 export class AppComponent {
   myView: MbscEventcalendarView = { agenda: { type: 'month' } };
 
-  selectedDateObj = new Date(2020, 4, 19);
-  selectedDateISO = '2020-05-20';
-  selectedDateMoment: moment.Moment = moment([2020, 4, 21]);
+  selectedDateObj: MbscDateType = new Date(2020, 4, 19);
+  selectedDateISO: MbscDateType = '2020-05-20';
+  selectedDateMoment: MbscDateType = moment([2020, 4, 21]);
 
   dateObjEvents: MbscCalendarEvent[] = [
     {

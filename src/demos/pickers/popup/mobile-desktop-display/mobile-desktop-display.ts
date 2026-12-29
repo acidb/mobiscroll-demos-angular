@@ -25,21 +25,27 @@ export class AppComponent {
 
   anchoredOptions: MbscPopupOptions = {
     display: 'anchored',
+    buttons: ['cancel', 'ok'],
   };
   topOptions: MbscPopupOptions = {
     display: 'top',
+    buttons: ['cancel', 'ok'],
   };
   centerOptions: MbscPopupOptions = {
     display: 'center',
+    buttons: ['cancel', 'ok'],
   };
   bottomOptions: MbscPopupOptions = {
     display: 'bottom',
+    buttons: ['cancel', 'ok'],
   };
   leftOptions: MbscPopupOptions = {
     display: 'left',
+    buttons: ['cancel', 'ok'],
   };
   rightOptions: MbscPopupOptions = {
     display: 'right',
+    buttons: ['cancel', 'ok'],
   };
 
   openAnchored(ev: any): void {

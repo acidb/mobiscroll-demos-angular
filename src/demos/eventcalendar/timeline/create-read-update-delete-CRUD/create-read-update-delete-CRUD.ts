@@ -243,13 +243,15 @@ export class AppComponent {
   }
 
   getEventData(): MbscCalendarEvent {
+    const dates = this.eventDates || [];
     return {
       id: this.eventId,
       title: this.eventTitle,
       description: this.eventDescription,
       allDay: this.eventAllDay,
-      start: this.eventDates[0],
-      end: this.eventDates[1],
+      // If a date is missing, use the other one, or the event's own dates
+      start: dates[0] || dates[1] || this.editedEvent!.start,
+      end: dates[1] || dates[0] || this.editedEvent!.end,
       bufferBefore: this.eventBuffer,
       color: this.eventColor,
       free: this.statusValue === 'free',

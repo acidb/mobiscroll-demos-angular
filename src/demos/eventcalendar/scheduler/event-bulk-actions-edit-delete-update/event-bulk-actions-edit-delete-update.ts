@@ -160,6 +160,12 @@ export class AppComponent implements OnInit {
       }
       return true;
     },
+    onEventCreated: (args) => {
+      setTimeout(() => {
+        this.myEvents = [...this.myEvents, ...args.eventItems.map((item) => item.event)];
+        this.cdr.markForCheck();
+      });
+    },
     onEventDelete: () => {
       if (!this.confirmOpen) {
         this.deleteSelectedEvents();

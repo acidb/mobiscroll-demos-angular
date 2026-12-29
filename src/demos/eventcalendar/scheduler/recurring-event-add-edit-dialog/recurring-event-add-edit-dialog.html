@@ -9,6 +9,7 @@
     <mbsc-switch label="All-day" [(ngModel)]="popupEventAllDay"></mbsc-switch>
     <mbsc-datepicker
       [(ngModel)]="popupEventDates"
+      (onChange)="onDatesChange($event)"
       [options]="datePickerOptions"
       [controls]="popupEventAllDay ? datePickerControls : datetimePickerControls"
       [responsive]="popupEventAllDay ? datePickerResponsive : datetimePickerResponsive"

@@ -1,6 +1,6 @@
 <mbsc-page>
   <div class="mbsc-form-group">
-    <mbsc-input #input [(ngModel)]="dateInput" inputStyle="box" labelStyle="stacked" (click)="inputClick()"></mbsc-input>
+    <mbsc-input #input [(ngModel)]="dateInput" inputStyle="box" labelStyle="stacked" [readonly]="true" (click)="inputClick()"></mbsc-input>
   </div>
   <mbsc-popup class="demo-date-filtering-popup" [anchor]="inputElm" [responsive]="respPopup" #popup>
     <div class="mbsc-grid mbsc-no-padding">
@@ -24,7 +24,13 @@
           </div>
         </div>
         <div class="mbsc-col-sm-8 mbsc-pull-sm-4">
-          <mbsc-datepicker [(ngModel)]="selectedDate" [startInput]="start" [endInput]="end" [options]="calendarOptions"></mbsc-datepicker>
+          <mbsc-datepicker
+            #calendar
+            [(ngModel)]="selectedDate"
+            [startInput]="start"
+            [endInput]="end"
+            [options]="calendarOptions"
+          ></mbsc-datepicker>
         </div>
       </div>
     </div>

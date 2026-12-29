@@ -311,9 +311,11 @@ export class AppComponent {
   }
 
   saveEvent() {
+    const dates = this.popupEventDates || [];
     this.tempEvent.title = this.popupEventTitle;
-    this.tempEvent.start = this.popupEventDates[0];
-    this.tempEvent.end = this.popupEventDates[1];
+    // If a date is missing, use the other one, or the event's own dates
+    this.tempEvent.start = dates[0] || dates[1] || this.tempEvent.start;
+    this.tempEvent.end = dates[1] || dates[0] || this.tempEvent.end;
     this.tempEvent.resource = this.popupEventResource;
     this.tempEvent['progress'] = +this.popupEventProgress;
 

@@ -219,6 +219,7 @@
           </div>
           <div class="mbsc-col-sm-8 mbsc-pull-sm-4">
             <mbsc-datepicker
+              #rangeCalendar
               display="inline"
               [controls]="['calendar']"
               select="range"
@@ -229,7 +230,7 @@
               [(ngModel)]="calendarRangeValue"
               [startInput]="rangeStartInput"
               [endInput]="rangeEndInput"
-              (onChange)="onCalendarRangeChange($event)"
+              (onChange)="onCalendarRangeChange()"
             ></mbsc-datepicker>
           </div>
         </div>

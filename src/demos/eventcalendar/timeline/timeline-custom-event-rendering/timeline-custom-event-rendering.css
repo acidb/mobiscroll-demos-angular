@@ -21,7 +21,7 @@
   box-sizing: content-box;
 }
 
-.md-after-buffer,
+.md-before-buffer,
 .mbsc-timeline-event-start .md-timeline-template-event,
 .mbsc-timeline-event-start .md-timeline-template-event-cont,
 .mbsc-timeline-event-start .md-timeline-template-event-cont .mbsc-icon {

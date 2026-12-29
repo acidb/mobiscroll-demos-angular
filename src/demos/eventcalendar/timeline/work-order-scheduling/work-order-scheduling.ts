@@ -304,7 +304,7 @@ export class AppComponent {
       // Fill popup form with event data
       this.loadPopupForm(args.event);
       // Set popup options
-      this.popupHeaderText = 'Edit event';
+      this.popupHeaderText = 'Edit work order';
       this.popupButtons = this.popupEditButtons;
       this.popupAnchor = args.domEvent.currentTarget;
       // Open the popup
@@ -402,12 +402,14 @@ export class AppComponent {
     this.setCheckboxes(event.resource);
   }
   saveEvent(): void {
+    const dates = this.popupEventDates || [];
     this.tempEvent.title = this.popupEventTitle;
     this.tempEvent['location'] = this.popupEventLocation;
     this.tempEvent['cost'] = +this.popupEventBill! || 0;
     this.tempEvent['notes'] = this.popupEventNotes;
-    this.tempEvent.start = this.popupEventDates[0];
-    this.tempEvent.end = this.popupEventDates[1];
+    // If a date is missing, use the other one, or the event's own dates
+    this.tempEvent.start = dates[0] || dates[1] || this.tempEvent.start;
+    this.tempEvent.end = dates[1] || dates[0] || this.tempEvent.end;
     this.tempEvent.resource = this.getCheckedResources();
     if (this.isEdit) {
       // Update the event in the list
@@ -465,7 +467,6 @@ export class AppComponent {
   }
   getCheckedResources(): any {
     const checkedResources = [];
-    const startResource = this.tempEvent.resource;
     for (const resources of this.myResources) {
       if (resources.children) {
         for (const res of resources.children) {
@@ -479,8 +480,6 @@ export class AppComponent {
         }
       }
     }
-    return checkedResources.findIndex((e) => e === startResource) === -1
-      ? [...checkedResources, this.tempEvent.resource]
-      : checkedResources;
+    return checkedResources;
   }
 }
