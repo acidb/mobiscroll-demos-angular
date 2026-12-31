@@ -1,0 +1,26 @@
+<mbsc-page>
+  <div class="mbsc-form-group">
+    <mbsc-input label="Input field" placeholder="Input with label"></mbsc-input>
+    <mbsc-textarea label="Textarea" placeholder="Textarea with label"></mbsc-textarea>
+    <mbsc-dropdown label="Select" [(ngModel)]="sel">
+      <option value="Opel">Opel</option>
+      <option value="Renault">Renault</option>
+      <option value="Citroen">Citroen</option>
+      <option value="Lotus">Lotus</option>
+    </mbsc-dropdown>
+    <mbsc-switch label="Switch" [(ngModel)]="sw"></mbsc-switch>
+    <mbsc-checkbox label="Checkbox" [(ngModel)]="ch"></mbsc-checkbox>
+    <mbsc-radio-group [(ngModel)]="ra">
+      <mbsc-radio label="Radio 1" [value]="1"></mbsc-radio>
+      <mbsc-radio label="Radio 2" [value]="2"></mbsc-radio>
+    </mbsc-radio-group>
+    <mbsc-stepper label="Stepper"></mbsc-stepper>
+    <div class="mbsc-button-group-block">
+      <mbsc-button>Button</mbsc-button>
+    </div>
+    <mbsc-segmented-group name="segmented-group">
+      <mbsc-segmented value="1">Segmented 1</mbsc-segmented>
+      <mbsc-segmented value="2">Segmented 2</mbsc-segmented>
+    </mbsc-segmented-group>
+  </div>
+</mbsc-page>

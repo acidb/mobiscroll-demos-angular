@@ -14,7 +14,6 @@ setOptions({
 })
 export class AppComponent {
   errorMessage = 'Error message!';
-  empty = ' ';
   select = 'select';
   iconSelect = 'select';
   leftIconSelect = 'select';

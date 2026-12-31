@@ -119,7 +119,7 @@ export class AppComponent implements OnInit {
         this.notify
           .confirm({
             title: 'Are you sure you want to update this event?',
-            message: 'This action will affect your outlook Calendar event.',
+            message: 'This action will affect your Outlook Calendar event.',
             okText: 'Update',
           })
           .then((result) => {
@@ -133,9 +133,10 @@ export class AppComponent implements OnInit {
                     message: 'Event updated on "' + this.calendarData[calendarId].name + '" calendar',
                   });
                 })
-                .catch(() => {
+                .catch((error: any) => {
                   this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
                   this.cdr.markForCheck();
+                  this.onError(error);
                 });
             } else {
               this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
@@ -149,7 +150,7 @@ export class AppComponent implements OnInit {
         this.notify
           .confirm({
             title: 'Are you sure you want to delete this event?',
-            message: 'This action will remove the event from your outlook Calendar as well.',
+            message: 'This action will remove the event from your Outlook Calendar as well.',
             okText: 'Delete',
           })
           .then((result) => {
@@ -240,6 +241,7 @@ export class AppComponent implements OnInit {
       },
       onSignedOut: () => {
         this.isLoggedIn = false;
+        this.isEditable = false;
         this.popup.close();
         this.myCalendars = [];
         this.calendarIds = [];

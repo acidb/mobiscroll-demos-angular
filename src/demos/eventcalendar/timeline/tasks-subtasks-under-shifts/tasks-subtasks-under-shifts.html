@@ -12,7 +12,7 @@
 >
   <ng-template #scheduleEventContent let-data>
     {{ data.title }}
-    <span className="mds-task-hours">
+    <span class="mds-task-hours">
       - {{ (+data.endDate - +data.startDate) / 3600000 + ((+data.endDate - +data.startDate) / 3600000 === 1 ? 'h' : 'hrs') }}</span
     >
   </ng-template>

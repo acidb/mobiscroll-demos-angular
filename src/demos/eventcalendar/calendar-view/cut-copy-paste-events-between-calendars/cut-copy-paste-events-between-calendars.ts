@@ -13,7 +13,7 @@ import { dyndatetime } from '../../../../app/app.util';
 
 setOptions({
   // theme,
-  //locale
+  // locale
 });
 
 const today = new Date();

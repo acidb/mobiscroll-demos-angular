@@ -57,9 +57,9 @@ export class AppComponent implements OnInit {
     this.loadEvents();
   }
 
-  onError(resp: { error?: string; result: { error: { message: string } } }): void {
+  onError(resp?: string | { error?: string; result?: { error?: { message?: string } } }): void {
     this.notify.toast({
-      message: resp.error ? resp.error : resp.result.error.message,
+      message: typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred',
     });
   }
 

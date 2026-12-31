@@ -106,9 +106,10 @@ export class AppComponent implements OnInit {
                     message: 'Event updated on "' + this.calendarData[calendarId].name + '" calendar',
                   });
                 })
-                .catch(() => {
+                .catch((error: any) => {
                   this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
                   this.cdr.markForCheck();
+                  this.onError(error);
                 });
             } else {
               this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
@@ -190,6 +191,7 @@ export class AppComponent implements OnInit {
       },
       onSignedOut: () => {
         this.isLoggedIn = false;
+        this.isEditable = false;
         this.myCalendars = [];
         this.calendarIds = [];
         this.calendarData = {};
@@ -201,7 +203,7 @@ export class AppComponent implements OnInit {
 
   onError(resp: any): void {
     this.notify.toast({
-      message: resp.error ? resp.error : resp.result.error.message,
+      message: typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred',
     });
   }
 

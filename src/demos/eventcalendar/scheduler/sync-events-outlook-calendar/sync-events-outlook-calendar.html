@@ -15,6 +15,7 @@
       <mbsc-switch label="Enable editing" [(ngModel)]="isEditable" (change)="changeEditable($event)"></mbsc-switch>
     </div>
     <div class="mbsc-form-group-inset md-sync-events-outlook-inset">
+      <div class="mbsc-form-group-title">My Calendars</div>
       @for (cal of myCalendars; track cal) {
       <mbsc-switch label="{{cal.name}}" [(ngModel)]="calendarData[cal.id].checked" (change)="toggleCalendars($event, cal.id)"></mbsc-switch>
       }
@@ -34,7 +35,30 @@
       [dragToCreate]="isEditable"
       [dragToMove]="isEditable"
       [dragToResize]="isEditable"
+      [headerTemplate]="customTemplate"
     >
+      <ng-template #customTemplate>
+        <mbsc-calendar-nav></mbsc-calendar-nav>
+        <div class="md-spinner">
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+          <div class="md-spinner-blade"></div>
+        </div>
+        <div class="md-outlook-calendar-header">
+          <mbsc-calendar-prev></mbsc-calendar-prev>
+          <mbsc-calendar-today></mbsc-calendar-today>
+          <mbsc-calendar-next></mbsc-calendar-next>
+        </div>
+      </ng-template>
     </mbsc-eventcalendar>
   </div>
 </mbsc-page>

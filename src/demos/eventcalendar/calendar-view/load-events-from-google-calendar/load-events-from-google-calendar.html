@@ -1,6 +1,27 @@
-<mbsc-eventcalendar [data]="myEvents" [options]="calSettings" [view]="calView" [headerTemplate]="customTemplate" class="md-google-calendar">
+<mbsc-eventcalendar
+  [data]="myEvents"
+  [options]="calSettings"
+  [view]="calView"
+  [headerTemplate]="customTemplate"
+  class="md-google-calendar"
+  [ngClass]="{'md-loading-events': isLoading}"
+>
   <ng-template #customTemplate>
     <mbsc-calendar-nav class="google-cal-header-nav"></mbsc-calendar-nav>
+    <div class="md-spinner">
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+      <div class="md-spinner-blade"></div>
+    </div>
     <div class="google-cal-header-picker">
       <mbsc-segmented-group [(ngModel)]="view" (change)="changeView()">
         <mbsc-segmented value="month">Month</mbsc-segmented>

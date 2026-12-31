@@ -15,6 +15,7 @@
       <mbsc-switch label="Enable editing" [(ngModel)]="isEditable" (change)="changeEditable($event)"></mbsc-switch>
     </div>
     <div class="mbsc-form-group-inset md-sync-events-google-inset">
+      <div class="mbsc-form-group-title">My Calendars</div>
       @for (cal of myCalendars; track cal) {
       <mbsc-switch
         label="{{cal.summary}}"

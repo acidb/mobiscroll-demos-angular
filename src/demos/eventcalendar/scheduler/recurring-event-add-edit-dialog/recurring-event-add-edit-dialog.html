@@ -1,4 +1,4 @@
-<mbsc-eventcalendar [data]="myEvents" [options]="calendarOptions" [(selectedDate)]="calendarSelectedDate"></mbsc-eventcalendar>
+<mbsc-eventcalendar [data]="myEvents" [options]="calendarOptions" [(selectedDate)]="calendarSelectedDate" #calendar></mbsc-eventcalendar>
 <mbsc-popup [options]="popupOptions" [anchor]="popupAnchor" [buttons]="popupButtons" [headerText]="popupHeaderText" #popup>
   <div class="mbsc-form-group">
     <mbsc-input label="Title" [(ngModel)]="popupEventTitle"></mbsc-input>
@@ -69,7 +69,7 @@
       <mbsc-segmented value="SU">Sun</mbsc-segmented>
       <mbsc-segmented value="MO">Mon</mbsc-segmented>
       <mbsc-segmented value="TU">Tue</mbsc-segmented>
-      <mbsc-segmented value="WE">Wen</mbsc-segmented>
+      <mbsc-segmented value="WE">Wed</mbsc-segmented>
       <mbsc-segmented value="TH">Thu</mbsc-segmented>
       <mbsc-segmented value="FR">Fri</mbsc-segmented>
       <mbsc-segmented value="SA">Sat</mbsc-segmented>

@@ -133,9 +133,10 @@ export class AppComponent implements OnInit {
                     message: 'Event updated on "' + this.calendarData[calendarId].name + '" calendar',
                   });
                 })
-                .catch(() => {
+                .catch((error: any) => {
                   this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
                   this.cdr.markForCheck();
+                  this.onError(error);
                 });
             } else {
               this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
@@ -197,12 +198,12 @@ export class AppComponent implements OnInit {
             const newResources = [];
             const readonlyCals = [];
 
-            calendars.sort((a: { isDefaultCalendar: boolean }) => (a.isDefaultCalendar ? -1 : 1));
+            calendars.sort((a: { primary: boolean }) => (a.primary ? -1 : 1));
 
             for (const c of calendars) {
               newCalendarIds.push(c.id);
-              newResources.push({ id: c.id, name: c.summary, color: c.hexColor });
-              this.calendarData[c.id] = { name: c.summary, color: c.hexColor, checked: true };
+              newResources.push({ id: c.id, name: c.summary, color: c.backgroundColor });
+              this.calendarData[c.id] = { name: c.summary, color: c.backgroundColor, checked: true };
               if (!(c.accessRole === 'writer' || c.accessRole === 'owner')) {
                 readonlyCals.push(c.id);
               }
@@ -247,6 +248,7 @@ export class AppComponent implements OnInit {
       },
       onSignedOut: () => {
         this.isLoggedIn = false;
+        this.isEditable = false;
         this.popup.close();
         this.myCalendars = [];
         this.calendarIds = [];
@@ -260,9 +262,9 @@ export class AppComponent implements OnInit {
     });
   }
 
-  onError(error: any): void {
+  onError(resp: any): void {
     this.notify.toast({
-      message: error || 'An error occured',
+      message: typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred',
     });
   }
 

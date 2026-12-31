@@ -1,5 +1,12 @@
 import { Component, ViewEncapsulation } from '@angular/core';
-import { MbscCalendarCellData, MbscCalendarEvent, MbscEventcalendarView, MbscModule, Notifications, setOptions } from '@mobiscroll/angular';
+import {
+  MbscCalendarCellData,
+  MbscCalendarEvent,
+  MbscEventcalendarView,
+  MbscModule,
+  Notifications,
+  setOptions /* localeImport */,
+} from '@mobiscroll/angular';
 import { dyndatetime } from '../../../../app/app.util';
 
 setOptions({

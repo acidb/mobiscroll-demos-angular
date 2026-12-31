@@ -4,6 +4,7 @@ import {
   formatDate,
   MbscCalendarEvent,
   MbscDatepickerOptions,
+  MbscEventcalendar,
   MbscEventcalendarOptions,
   MbscModule,
   MbscPopup,
@@ -59,6 +60,13 @@ const ordinalList: any = { 1: 'first', 2: 'second', 3: 'third', 4: 'fourth', 5: 
 
 function getWeekDayNum(date: Date): number {
   return Math.ceil(date.getDate() / 7);
+}
+
+// Returns the last day of a series, an end before the event's time leaves that day out
+function getLastDay(until: string | Date, start: Date): Date {
+  const d = new Date(until);
+  d.setHours(d.getHours() - start.getHours(), d.getMinutes() - start.getMinutes(), d.getSeconds() - start.getSeconds());
+  return d;
 }
 
 @Component({
@@ -239,6 +247,9 @@ export class AppComponent implements OnInit {
   occurrences = 10;
   condition = 'never';
   tempEvent: any;
+
+  @ViewChild('calendar', { static: false })
+  calendar!: MbscEventcalendar;
 
   @ViewChild('recurringEditModePopup', { static: false })
   recurringEditModePopup!: MbscPopup;
@@ -432,7 +443,11 @@ export class AppComponent implements OnInit {
             // Update event
             let newEventList = [...this.myEvents];
             const index = newEventList.findIndex((x) => x.id === events.updatedEvent.id);
-            newEventList[index] = events.updatedEvent;
+            if (this.isWholeSeries()) {
+              newEventList.splice(index, 1);
+            } else {
+              newEventList[index] = events.updatedEvent;
+            }
 
             // Add new event
             if (events.newEvent) {
@@ -473,9 +488,24 @@ export class AppComponent implements OnInit {
     touchUi: true,
   };
   isEdit = false;
+
+  // Without an earlier event, this and the following events are the whole series
+  isWholeSeries(): boolean {
+    const seriesStart = new Date(this.originalRecurringEvent.start);
+    const start = new Date(this.eventOccurrence.start as string);
+    return (
+      this.recurringEditMode === 'following' &&
+      // A series without a start date has earlier events too
+      seriesStart <= start &&
+      !this.calendar
+        .getEvents(seriesStart, start)
+        .some((event) => event.id === this.originalRecurringEvent.id && new Date(event.start as string) < start)
+    );
+  }
+
   deleteRecurringEvent(): void {
     const event = this.tempEvent;
-    if (this.recurringEditMode === 'all') {
+    if (this.recurringEditMode === 'all' || this.isWholeSeries()) {
       this.deleteEvent(event);
     } else {
       const updatedEvent = { ...this.originalRecurringEvent };
@@ -552,7 +582,8 @@ export class AppComponent implements OnInit {
 
         switch (this.condition) {
           case 'until':
-            recurringRule.until = this.untilDate;
+            // The last day is included
+            recurringRule.until = this.untilDate && this.untilDate + 'T23:59:59';
             break;
           case 'count':
             recurringRule.count = this.occurrences;
@@ -693,8 +724,9 @@ export class AppComponent implements OnInit {
         }
 
         if (rec.until) {
-          this.untilDate = rec.until;
-          customText += ' until ' + formatDate('MMMM D, YYYY', new Date(this.untilDate));
+          const lastDay = getLastDay(rec.until, new Date(this.tempEvent.start));
+          this.untilDate = formatDate('YYYY-MM-DD', lastDay);
+          customText += ' until ' + formatDate('MMMM D, YYYY', lastDay);
         } else if (rec.count) {
           customText += ', ' + this.occurrences + ' times';
         }

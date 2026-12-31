@@ -1,3 +1,4 @@
+import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {
@@ -23,7 +24,7 @@ const CALENDAR_ID = 'theacidmedia.net_8l6v679q5j2f7q8lpmcjr4mm3k@group.calendar.
   encapsulation: ViewEncapsulation.None,
   templateUrl: './load-events-from-google-calendar.html',
   standalone: true,
-  imports: [FormsModule, MbscModule],
+  imports: [CommonModule, FormsModule, MbscModule],
 })
 export class AppComponent implements OnInit {
   constructor(
@@ -60,24 +61,27 @@ export class AppComponent implements OnInit {
   };
 
   loadEvents(): void {
-    this.isLoading = true;
-    googleCalendarSync
-      .getEvents(CALENDAR_ID, this.firstDay, this.lastDay)
-      .then((resp: any) => {
-        this.myEvents = resp;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      })
-      .catch((error: any) => {
-        this.isLoading = false;
-        this.cdr.markForCheck();
-        this.onError(error);
-      });
+    setTimeout(() => {
+      this.isLoading = true;
+      this.cdr.markForCheck();
+      googleCalendarSync
+        .getEvents(CALENDAR_ID, this.firstDay, this.lastDay)
+        .then((resp: any) => {
+          this.myEvents = resp;
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        })
+        .catch((error: any) => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          this.onError(error);
+        });
+    });
   }
 
   onError(resp: any): void {
     this.notify.toast({
-      message: resp.error ? resp.error : resp.result.error.message,
+      message: typeof resp === 'string' ? resp : resp?.error || resp?.result?.error?.message || 'An error occurred',
     });
   }
 
