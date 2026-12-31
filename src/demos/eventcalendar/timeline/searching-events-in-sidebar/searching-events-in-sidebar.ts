@@ -36,6 +36,8 @@ export class AppComponent {
 
   calEvents: MbscCalendarEvent[] = [];
   calView: MbscEventcalendarView = { timeline: { type: 'month', eventDisplay: 'fill' } };
+  lastRequest = 0;
+  lastSearch = 0;
   listEvents: MbscCalendarEvent[] = [];
   listView: MbscEventcalendarView = { agenda: { type: 'year', size: 5 } };
   timer?: ReturnType<typeof setTimeout>;
@@ -53,6 +55,7 @@ export class AppComponent {
 
   onInput(ev: Event): void {
     const searchText = (ev.target as HTMLInputElement).value;
+    const search = ++this.lastSearch;
 
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
@@ -60,6 +63,11 @@ export class AppComponent {
         this.http
           .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/searchevents-timeline/?text=' + searchText)
           .subscribe((resp: MbscCalendarEvent[]) => {
+            // Skip outdated results: only the last search counts
+            if (search !== this.lastSearch) {
+              return;
+            }
+
             this.listEvents = resp;
             this.displayResults = true;
             this.cdr.markForCheck();
@@ -72,6 +80,7 @@ export class AppComponent {
   }
 
   onPageLoading(args: MbscPageLoadingEvent): void {
+    const request = ++this.lastRequest;
     const start = formatDate('YYYY-MM-DD', args.viewStart);
     const end = formatDate('YYYY-MM-DD', args.viewEnd);
 
@@ -79,6 +88,11 @@ export class AppComponent {
       this.http
         .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/searchevents-timeline/?start=' + start + '&end=' + end)
         .subscribe((resp) => {
+          // Skip outdated answers: only the last request counts
+          if (request !== this.lastRequest) {
+            return;
+          }
+
           this.calEvents = resp;
           this.cdr.markForCheck();
         });

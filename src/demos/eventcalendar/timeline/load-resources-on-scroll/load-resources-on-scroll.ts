@@ -17,7 +17,7 @@ setOptions({
 });
 
 @Component({
-  selector: 'app-timeline-load-resources-on-demand',
+  selector: 'app-timeline-load-resources-on-scroll',
   templateUrl: './load-resources-on-scroll.html',
   providers: [Notifications],
   standalone: true,
@@ -58,6 +58,7 @@ export class AppComponent {
     { id: 24, name: 'Resource 24' },
     { id: 25, name: 'Resource 25' },
   ];
+  lastRequest = 0;
 
   eventSettings: MbscEventcalendarOptions = {
     // drag,
@@ -65,6 +66,7 @@ export class AppComponent {
       timeline: { type: 'month', resolutionHorizontal: 'hour' },
     },
     onVirtualLoading: (args: MbscVirtualLoadEvent) => {
+      const request = ++this.lastRequest;
       const start = formatDate('YYYY-MM-DD', args.viewStart);
       const end = formatDate('YYYY-MM-DD', args.viewEnd);
       const isEndLoaded = this.myResources[this.myResources.length - 1].id > +args.resourceEnd;
@@ -90,6 +92,11 @@ export class AppComponent {
             (!isEndLoaded ? args.resourceEnd : 0),
         )
         .subscribe((data: any) => {
+          // Skip outdated answers: only the last request counts
+          if (request !== this.lastRequest) {
+            return;
+          }
+
           if (data.resources) {
             this.myResources = [...this.myResources, ...data.resources];
           }

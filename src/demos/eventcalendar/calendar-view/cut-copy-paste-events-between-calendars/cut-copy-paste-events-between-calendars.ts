@@ -16,6 +16,13 @@ setOptions({
   // locale
 });
 
+interface EventChange {
+  source: string;
+  removed: MbscCalendarEvent[];
+  target: string;
+  added: MbscCalendarEvent[];
+}
+
 const today = new Date();
 const menuData = [
   { text: 'Copy', value: 'c' },
@@ -123,7 +130,7 @@ export class AppComponent {
   secondSelectedEvents: MbscCalendarEvent[] = [];
   selectedEvents: MbscCalendarEvent[] = [];
   action: string | undefined;
-  lastChange?: { source: string; taken: MbscCalendarEvent[]; target: string; pasted: MbscCalendarEvent[] };
+  changes: EventChange[] = [];
 
   calendarSettings: MbscEventcalendarOptions = {
     clickToCreate: true,
@@ -170,10 +177,23 @@ export class AppComponent {
       });
       this.menuOpen = true;
     },
+    onEventDragEnd: () => {
+      // Keep the focus in the demo, also after a drop that changes nothing
+      this.dummy.nativeElement.focus({ preventScroll: true });
+    },
     onEventCreated: (args) => {
       setTimeout(() => {
         this.updateEvents(this.activeCalendar, (events) => [...events, args.event]);
+        this.addChange({ source: this.activeCalendar, removed: [], target: this.activeCalendar, added: [args.event] });
         this.cdr.markForCheck();
+      });
+    },
+    onEventUpdated: (args) => {
+      this.addChange({
+        source: this.activeCalendar,
+        removed: args.eventItems.map((item) => item.oldEvent),
+        target: this.activeCalendar,
+        added: args.eventItems.map((item) => item.event),
       });
     },
     onEventDeleted: (args) => {
@@ -208,8 +228,15 @@ export class AppComponent {
         const startDate: any = new Date(event.start);
         const endDate: any = new Date(event.end);
         const diff = Math.abs(endDate - startDate);
+        const day = startDate.getDate();
 
-        newEvent.start = startDate.setMonth(startDate.getMonth() - this.monthDiff(this.toDate, this.originDate));
+        startDate.setMonth(startDate.getMonth() - this.monthDiff(this.toDate, this.originDate));
+        // Use the last day of the month, if it has no such day
+        if (startDate.getDate() !== day) {
+          startDate.setDate(0);
+        }
+
+        newEvent.start = startDate;
         newEvent.end = new Date(startDate.getTime() + diff);
 
         delete newEvent.id;
@@ -217,18 +244,18 @@ export class AppComponent {
         return newEvent;
       });
       const message = 'Event' + (pasted.length === 1 ? '' : 's') + ' pasted';
+      const change = { source, removed: isCut ? events : [], target, added: pasted };
 
       this.updateEvents(target, (prevEvents) => [...prevEvents, ...pasted]);
-      this.lastChange = { source, taken: isCut ? events : [], target, pasted };
+      this.addChange(change);
 
       if (isCut) {
         this.updateEvents(source, (prevEvents) => prevEvents.filter((ev) => !isSelected(ev)));
         this.selectedEvents = [];
-        this.offerUndo(message);
+        this.offerUndo(message, change);
       } else {
         this.notify.toast({ message });
       }
-      this.dummy.nativeElement.focus();
     }
   }
 
@@ -243,20 +270,20 @@ export class AppComponent {
   removeEvents(deleted: MbscCalendarEvent[]) {
     const calendar = this.activeCalendar;
     const isDeleted = (ev: MbscCalendarEvent) => deleted.some((event) => event.id === ev.id);
-    const taken = (calendar === 'first' ? this.firstEvents : this.secondEvents).filter(isDeleted);
-    if (taken.length > 0) {
+    const removed = (calendar === 'first' ? this.firstEvents : this.secondEvents).filter(isDeleted);
+    if (removed.length > 0) {
+      const change = { source: calendar, removed, target: calendar, added: [] };
       this.updateEvents(calendar, (events) => events.filter((ev) => !isDeleted(ev)));
-      this.lastChange = { source: calendar, taken, target: calendar, pasted: [] };
-      this.offerUndo('Event' + (taken.length === 1 ? '' : 's') + ' deleted');
-      this.dummy.nativeElement.focus();
+      this.addChange(change);
+      this.offerUndo('Event' + (removed.length === 1 ? '' : 's') + ' deleted', change);
     }
   }
 
-  offerUndo(message: string) {
+  offerUndo(message: string, change: EventChange) {
     this.notify.snackbar({
       button: {
         action: () => {
-          this.undoEvents();
+          this.undoChange(change);
         },
         text: 'Undo',
       },
@@ -279,7 +306,8 @@ export class AppComponent {
     const events = this.getActiveSelectedEvents();
     if (events.length > 0) {
       this.action = 'copy';
-      this.selectedEvents = events;
+      // Keep copies, a later move changes the events themselves
+      this.selectedEvents = events.map((event) => ({ ...event }));
       this.activateAction('copy');
     }
   }
@@ -288,25 +316,39 @@ export class AppComponent {
     const events = this.getActiveSelectedEvents();
     if (events.length > 0) {
       this.action = 'cut';
-      this.lastChange = undefined;
       this.selectedEvents = events;
       this.cutCalendar = this.activeCalendar;
       this.activateAction('cut');
     }
   }
 
-  // Undo the last delete or paste
-  undoEvents() {
-    const change = this.lastChange;
-    if (change) {
-      this.updateEvents(change.target, (events) => events.filter((ev) => !change.pasted.some((event) => event.id === ev.id)));
-      this.updateEvents(change.source, (events) => [...events, ...change.taken]);
-      if (change.pasted.length > 0) {
-        this.notify.toast({
-          message: 'Event' + (change.pasted.length === 1 ? '' : 's') + ' reverted',
-        });
-      }
-      this.lastChange = undefined;
+  // Remember a change for Undo, and keep the focus in the demo for the next shortcut
+  addChange(change: EventChange) {
+    this.changes.push(change);
+    this.dummy.nativeElement.focus({ preventScroll: true });
+  }
+
+  // Undo the last change, or the one that the snackbar is about
+  undoChange(change: EventChange) {
+    const index = this.changes.indexOf(change);
+    this.dummy.nativeElement.focus({ preventScroll: true });
+    if (index !== -1) {
+      const { source, removed, target, added } = change;
+      const isOther = (ev: MbscCalendarEvent) => !added.some((event) => event.id === ev.id);
+      this.updateEvents(target, (events) => events.filter(isOther));
+      this.updateEvents(source, (events) => [...events, ...removed]);
+      // The added events are gone, forget what happened to them since
+      const later = this.changes.slice(index + 1).filter((ch) => {
+        ch.removed = ch.removed.filter(isOther);
+        ch.added = ch.added.filter(isOther);
+        return ch.removed.length + ch.added.length > 0;
+      });
+      this.changes = [...this.changes.slice(0, index), ...later];
+      this.firstSelectedEvents = [];
+      this.secondSelectedEvents = [];
+      this.notify.toast({
+        message: 'Event' + ((added.length || removed.length) === 1 ? '' : 's') + ' reverted',
+      });
       this.cdr.markForCheck();
     }
   }
@@ -323,7 +365,7 @@ export class AppComponent {
         this.cutEvents();
         break;
       case 'z': // Undo
-        this.undoEvents();
+        this.undoChange(this.changes[this.changes.length - 1]);
         break;
       case 'v': // Paste
         this.pasteEvents();
@@ -361,7 +403,7 @@ export class AppComponent {
   }
 
   onKeydown(ev: any) {
-    if (ev.ctrlKey || ev.metaKey) {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.shiftKey) {
       this.detectAction(ev.key);
     }
     if (ev.key === 'Delete') {

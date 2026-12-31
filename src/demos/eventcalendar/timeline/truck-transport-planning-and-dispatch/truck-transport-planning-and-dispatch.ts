@@ -1134,7 +1134,7 @@ export class AppComponent implements OnInit, OnDestroy {
   private applyDaysRange(days: number, startDate?: Date): void {
     const target = startDate || this.today;
     this.currentViewStart = target;
-    this.currentViewEnd = new Date(target.getTime() + days * 24 * 60 * 60 * 1000);
+    this.currentViewEnd = this.getRangeEnd(target, days + 1);
     this.filteredResources = this.computeFilteredResources();
     this.refDate = target;
     this.calView = this.buildViewConfig(days);
@@ -1237,7 +1237,6 @@ export class AppComponent implements OnInit, OnDestroy {
   private invalidateResources(event: any): any {
     this.now = new Date();
     const minTime = new Date(this.now.getTime() + 2 * 60 * 60 * 1000);
-    const sevenDaysFromNow = new Date(this.now.getTime() + 7 * 24 * 60 * 60 * 1000);
     const invalidIds: any[] = [];
     const validIds: any[] = [];
     const windowStart = new Date(event.pickup[0]);
@@ -1269,9 +1268,9 @@ export class AppComponent implements OnInit, OnDestroy {
     }
 
     this.myInvalids = [
-      { start: this.today, end: windowStart < minTime ? minTime : windowStart, cssClass: 'mds-dispatch-disabled-row' },
+      { start: this.currentViewStart, end: windowStart < minTime ? minTime : windowStart, cssClass: 'mds-dispatch-disabled-row' },
       { start: windowStart < minTime ? minTime : windowStart, end: windowEnd, resource: invalidIds, cssClass: 'mds-dispatch-disabled-row' },
-      { start: windowEnd, end: sevenDaysFromNow, cssClass: 'mds-dispatch-disabled-row' },
+      { start: windowEnd, end: this.currentViewEnd, cssClass: 'mds-dispatch-disabled-row' },
     ];
 
     setTimeout(() => {
@@ -1461,7 +1460,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const resourceToNavigate = this.invalidateResources(args.event);
     if (!args.event.resource) {
       if (resourceToNavigate && this.findFirstSlot(args.event)) {
-        this.calendarRef.navigateToEvent({ start: args.event.start, resource: resourceToNavigate });
+        setTimeout(() => this.calendarRef?.navigateToEvent({ start: args.event.start, resource: resourceToNavigate }));
       } else {
         this.showToast('No available slot for: ' + args.event.from + ' → ' + args.event.to);
       }
