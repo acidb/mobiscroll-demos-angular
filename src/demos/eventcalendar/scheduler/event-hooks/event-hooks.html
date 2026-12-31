@@ -4,7 +4,7 @@
 </div>
 
 <div mbsc-draggable [dragData]="dragData2" class="event-hooks-draggable" [ngStyle]="{background: '#ddfcf7'}">
-  <div class="draggable-title">External drag 1</div>
+  <div class="draggable-title">External drag 2</div>
   <div class="draggable-text">Drag me to calendar</div>
 </div>
 
@@ -24,13 +24,17 @@
   (onEventCreateFailed)="onEventCreateFailed()"
   (onEventDelete)="onEventDelete()"
   (onEventDeleted)="onEventDeleted()"
+  (onEventDoubleClick)="onEventDoubleClick()"
   (onEventDragStart)="onEventDragStart()"
   (onEventDragEnd)="onEventDragEnd()"
   (onEventDragEnter)="onEventDragEnter()"
   (onEventDragLeave)="onEventDragLeave()"
+  (onEventHoverIn)="onEventHoverIn()"
+  (onEventHoverOut)="onEventHoverOut()"
   (onEventUpdate)="onEventUpdate()"
   (onEventUpdated)="onEventUpdated()"
   (onEventUpdateFailed)="onEventUpdateFailed()"
+  (onEventRightClick)="onEventRightClick()"
   (onInit)="onInit()"
   (onPageChange)="onPageChange()"
   (onPageLoaded)="onPageLoaded()"
@@ -42,6 +46,8 @@
   (onResourceHoverOut)="onResourceHoverOut()"
   (onSelectedDateChange)="onSelectedDateChange()"
   (onCellClick)="onCellClick()"
+  (onCellDoubleClick)="onCellDoubleClick()"
+  (onCellRightClick)="onCellRightClick()"
   (onCellHoverIn)="onCellHoverIn()"
   (onCellHoverOut)="onCellHoverOut()"
 ></mbsc-eventcalendar>

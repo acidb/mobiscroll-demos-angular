@@ -30,7 +30,7 @@ const assigneeResources = [
     id: 2,
     name: 'Mike Chen',
     title: 'Lead Facilities Engineer',
-    color: '#7c6ba1',
+    color: '#7fa650',
     img: 'https://img.mobiscroll.com/demos/m1.png',
   },
   {
@@ -44,7 +44,7 @@ const assigneeResources = [
     id: 4,
     name: 'James Wilson',
     title: 'Master Electrician',
-    color: '#5a9d76',
+    color: '#4a9dad',
     img: 'https://img.mobiscroll.com/demos/m2.png',
   },
   {
@@ -58,22 +58,8 @@ const assigneeResources = [
     id: 6,
     name: 'David Kim',
     title: 'HVAC Project Manager',
-    color: '#4a9dad',
+    color: '#5a9d76',
     img: 'https://img.mobiscroll.com/demos/m3.png',
-  },
-  {
-    id: 7,
-    name: 'Maria Garcia',
-    title: 'Lighting Systems Specialist',
-    color: '#c67e5c',
-    img: 'https://img.mobiscroll.com/demos/f4.png',
-  },
-  {
-    id: 8,
-    name: 'Robert Taylor',
-    title: 'Industrial maintenance Lead',
-    color: '#7fa650',
-    img: 'https://img.mobiscroll.com/demos/m4.png',
   },
 ];
 
@@ -2460,13 +2446,18 @@ export class AppComponent implements OnInit {
 
     // Create grouped events
     groups.forEach((groupData, groupKey) => {
-      const periodEvents = [...groupData.events].sort((a, b) => (a.start! < b.start! ? -1 : a.start! > b.start! ? 1 : 0));
+      const periodEvents = [...groupData.events].sort(
+        (a, b) => new Date(a.start as string | Date).getTime() - new Date(b.start as string | Date).getTime(),
+      );
 
       const resourceList = this.groupBy === 'assignee' ? assigneeResources : typeResources;
       const color = resourceList.find((r) => r.id === groupData.resource)?.color;
       const eventIds = periodEvents.map((e) => e.id).join('-');
       const earliestStart = periodEvents[0].start;
-      const latestEnd = periodEvents.reduce((latest, e) => (e.end! > latest! ? e.end : latest), periodEvents[0].end);
+      const latestEnd = periodEvents.reduce(
+        (latest, e) => (new Date(e.end as string | Date).getTime() > new Date(latest as string | Date).getTime() ? e.end : latest),
+        periodEvents[0].end,
+      );
       const newId = `group-${groupKey}-${eventIds}`;
       const stateKey = `${groupData.resource}-${groupData.clientGroup}-${groupData.year}-${groupData.period}`;
 
@@ -2692,7 +2683,7 @@ export class AppComponent implements OnInit {
         typeDotColor = typeObj.color;
       }
     } else {
-      const employee = assigneeResources.find((r) => r.id === event.assignee);
+      const employee = assigneeResources.find((r) => r.id === (event.assignee ?? event.resource));
       if (employee) {
         detailText = employee.name;
         avatarUrl = employee.img;
