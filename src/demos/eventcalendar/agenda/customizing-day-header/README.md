@@ -15,7 +15,7 @@ In this demo, setting the `showEmptyDays`  property to true allows us to add fun
 - The button has `color: 'primary'`, `variant: 'outline'` and `startIcon: 'plus'`.
 - On "Add event" click: append `{ title: 'Event', start: day.date, allDay: true }` to the events array of the component, as a new array, then show an "Event added" confirmation with `toast()` of the `Notifications` service.
 - Load initial events from `https://node.mobiscroll.com/trial/events/?vers=5` as JSON.
-- Use `HttpClient.get()` for this, and set the events when they arrive.
+- Use `HttpClient.get()` for this. When the events arrive, set the events field of the component and call `markForCheck()` of the `ChangeDetectorRef`, so that the calendar shows them.
 
 ## What this demo shows
 

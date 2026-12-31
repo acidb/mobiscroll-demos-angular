@@ -8,10 +8,10 @@ You can customize how the header of the event calendar looks and how the compone
 
 Use the `headerTemplate` option for passing a custom template. There are predefined components - shorthands if you will - that can be used to assemble the header:
 
-- **Navigation component** - `&lt;mbsc-calendar-nav&gt;&lt;/mbsc-calendar-nav>`. Use the `.md-header-filter-controls` CSS class for custom overrides.
-- **Today button** - `&lt;mbsc-calendar-today&gt;&lt;/mbsc-calendar-today>`. Use the `.md-header-filter-today` CSS class for custom overrides.
-- **Previous month button** - `&lt;mbsc-calendar-prev&gt;&lt;/mbsc-calendar-prev>`. Use the `.md-header-filter-prev` CSS class for custom overrides.
-- **Next month button** - `&lt;mbsc-calendar-next&gt;&lt;/mbsc-calendar-next>`. Use the `.md-header-filter-next` CSS class for custom overrides.
+- **Navigation component** - `<mbsc-calendar-nav></mbsc-calendar-nav>`. Use the `.md-header-filter-controls` CSS class for custom overrides.
+- **Today button** - `<mbsc-calendar-today></mbsc-calendar-today>`. Use the `.md-header-filter-today` CSS class for custom overrides.
+- **Previous month button** - `<mbsc-calendar-prev></mbsc-calendar-prev>`. Use the `.md-header-filter-prev` CSS class for custom overrides.
+- **Next month button** - `<mbsc-calendar-next></mbsc-calendar-next>`. Use the `.md-header-filter-next` CSS class for custom overrides.
 
 For changing the order the controls are laid out, you only need to set up the `headerTemplate`. This example sets a consistent order and layout across all themes and shows a custom control at the far right end.
 

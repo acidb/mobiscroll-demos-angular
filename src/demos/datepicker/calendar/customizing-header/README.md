@@ -8,10 +8,10 @@ You can customize how the header of calendar looks and how the components are ar
 
 Use the `calendarHeaderTemplate` option for passing a custom template. There are predefined components - shorthands if you will - that can be used to assemble the header:
 
-- **Navigation component** - `&lt;mbsc-calendar-nav&gt;&lt;/mbsc-calendar-nav>`
-- **Today button** - `&lt;mbsc-calendar-today&gt;&lt;/mbsc-calendar-today>`
-- **Previous month button** - `&lt;mbsc-calendar-prev&gt;&lt;/mbsc-calendar-prev>`
-- **Next month button** - `&lt;mbsc-calendar-next&gt;&lt;/mbsc-calendar-next>`
+- **Navigation component** - `<mbsc-calendar-nav></mbsc-calendar-nav>`
+- **Today button** - `<mbsc-calendar-today></mbsc-calendar-today>`
+- **Previous month button** - `<mbsc-calendar-prev></mbsc-calendar-prev>`
+- **Next month button** - `<mbsc-calendar-next></mbsc-calendar-next>`
 
 ## Implementation instructions
 
@@ -20,12 +20,15 @@ Use the `calendarHeaderTemplate` option for passing a custom template. There are
 - **Custom arrangement**: pass `[calendarHeaderTemplate]`, an `ng-template` that composes the predefined header components — `mbsc-calendar-nav` (the month and year label), `mbsc-calendar-prev`, and `mbsc-calendar-next` — in any order/position. The demo uses `mbsc-calendar-prev`, `mbsc-calendar-nav`, `mbsc-calendar-next`. Declare it inside the `mbsc-datepicker` element, so that these components find their calendar.
 - **Today button**: include `mbsc-calendar-today` alongside the prev/next controls inside the same custom header markup. The demo puts `mbsc-calendar-nav` first, and then a `div` with `mbsc-calendar-prev`, `mbsc-calendar-today`, and `mbsc-calendar-next`.
 - The header is a flex row. In the demo, the centered part gets a CSS class with `display: flex; flex: 1 0 auto; justify-content: center`: the label in the custom arrangement, and the segmented control in the view switch. The `div` with the Today button has the same with `justify-content: flex-end`, which puts it on the right.
+- The segmented control of the view switch is smaller than usual. With the class `custom-view` on the centered part around it: `.custom-view .mbsc-segmented { margin: 0; }`, `.custom-view .mbsc-segmented .mbsc-segmented-button { padding: 0 1px; }` and `.custom-view .mbsc-segmented .mbsc-icon { font-size: 20px; }`. In the Material and Windows themes the control also has `padding: 0 2px` (`.custom-view .mbsc-segmented.mbsc-material, .custom-view .mbsc-segmented.mbsc-windows`), and in the Windows theme its buttons have no border (`.custom-view .mbsc-segmented-button.mbsc-windows { border: 0; }`).
+- In the Material theme the label next to the view switch is smaller, too: `.custom-view-nav .mbsc-calendar-title.mbsc-material { font-size: 16px; }`, with the class `custom-view-nav` on the label.
 - Set `encapsulation: ViewEncapsulation.None` on the component, so that the CSS reaches the elements of the calendar.
 - **View switch**: `calendarType` can be switched at runtime between `'week'` and `'month'`. `calendarSize` stays `2`, so the calendar shows two weeks or two months.
 - Bind `[calendarType]` of the datepicker to a field of the component, `'week'` at first. In the custom header, put an `mbsc-segmented-group` between `mbsc-calendar-nav` and the previous/next buttons, with an `mbsc-segmented` for `'week'` and one for `'month'`. Bind the group with `[(ngModel)]` to a second field (import `FormsModule`), and copy its value to the first field in the `(change)` handler. The demo does it in a `setTimeout`, and then calls `markForCheck()` of the `ChangeDetectorRef`.
 - The two buttons have an `icon` instead of a text: `material-date-range` for the week and `material-event-note` for the month.
 - **Selected-date preview**: set `headerText` to a template string containing `{value}` (e.g. `'You selected {value}'`) — it's substituted with the current selection and rendered above the calendar header automatically, no custom renderer needed.
-- **Also possible, not in this demo: no header.** To hide the header entirely, give the datepicker a `cssClass` (e.g. `'my-calendar'`) and add `.my-calendar .mbsc-calendar-header { display: none; }`; an empty custom header is not enough, it leaves an empty band as tall as the header. Pair with a compact layout when month/year navigation isn't needed.
+- **Also possible, not in this demo: no header.** To hide the header entirely, give the datepicker a class of your own (e.g. `my-calendar`) and add `.my-calendar .mbsc-calendar-header { display: none; }`; an empty custom header is not enough, it leaves an empty band as tall as the header. Pair with a compact layout when month/year navigation isn't needed.
+- Pass the class `my-calendar` to the datepicker in `[options]="{ cssClass: 'my-calendar' }"`.
 
 ## What this demo shows
 
