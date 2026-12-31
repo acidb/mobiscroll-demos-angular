@@ -34,6 +34,7 @@ export class AppComponent implements OnInit {
   currentView = 'agenda';
   firstDay!: Date;
   lastDay!: Date;
+  lastRequest = 0;
   isLoading = false;
   myEvents: MbscCalendarEvent[] = [];
   myView: MbscEventcalendarView = {
@@ -64,18 +65,27 @@ export class AppComponent implements OnInit {
   }
 
   loadEvents(): void {
+    const request = ++this.lastRequest;
+
     this.isLoading = true;
     googleCalendarSync
       .getEvents(CALENDAR_ID, this.firstDay, this.lastDay)
       .then((resp) => {
+        // Skip outdated answers: only the last request counts
+        if (request !== this.lastRequest) {
+          return;
+        }
+
         this.myEvents = resp;
         this.isLoading = false;
         this.cdr.markForCheck();
       })
       .catch((error) => {
-        this.isLoading = false;
-        this.cdr.markForCheck();
-        this.onError(error);
+        if (request === this.lastRequest) {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          this.onError(error);
+        }
       });
   }
 
