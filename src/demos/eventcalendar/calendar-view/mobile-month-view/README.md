@@ -9,7 +9,7 @@ You can choose to render an agenda below the calendar broken up into days ordere
 
 You can use the calendar and agenda together or separately. For more ways to use the agenda [learn about how to configure it](https://demo.mobiscroll.com/angular/agenda/#).
 
-- **Interested to see how the event calendar looks on largers screens with labels?** [Check out the next demo &#8594;](https://demo.mobiscroll.com/angular/eventcalendar/desktop-month-view#)
+- **Interested to see how the event calendar looks on larger screens with labels?** [Check out the next demo &#8594;](https://demo.mobiscroll.com/angular/eventcalendar/desktop-month-view#)
 
 ## Related demos
 
@@ -17,9 +17,11 @@ You can use the calendar and agenda together or separately. For more ways to use
 
 ## Implementation instructions
 
-- Set `view: { calendar: { type: 'month' }, agenda: { type: 'month' } }` to render a month grid on top and a scrollable agenda list below on the same `Eventcalendar` instance. The calendar selection and agenda scroll position stay synchronized automatically.
-- Load events from a remote endpoint using `getJson` and assign them to `data`; in JavaScript and jQuery, call `inst.setEvents(events)` in the callback.
-- Handle `onEventClick` to show a `Toast` with `args.event.title`.
+- Set `view: { calendar: { type: 'month' }, agenda: { type: 'month' } }` to render a month grid on top and a scrollable agenda list below in the same calendar instance. The calendar selection and agenda scroll position stay synchronized automatically.
+- Put the calendar into a container that has a height, for example `height: 100%` when all of its parents have a height too. The agenda then scrolls below the calendar, and the selected day and the list follow each other. Without a height, the calendar grows with the list, the whole page scrolls, and the two don't follow each other.
+- The demo loads its events as JSON from `https://node.mobiscroll.com/trial/events/?vers=5`.
+- Load the events in `ngOnInit` with `HttpClient`: `get(url).subscribe(...)`. When they arrive, set the field that is bound to `[data]`, and call `markForCheck()` of the `ChangeDetectorRef`.
+- In `onEventClick` of the object that is bound to `[options]`, call `toast({ message: args.event.title })` of the `Notifications` service. Inject the service in the constructor of the component.
 
 ## What this demo shows
 

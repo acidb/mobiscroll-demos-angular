@@ -8,7 +8,7 @@ Dynamically switch views within one calendar instance. Use a UI control to let u
 
 Switch between a month view with a monthly agenda, a week view with a weekly agenda and daily event list.
 
-Thanks to property binding and all option changes are live and propagate accordingly.
+Thanks to property binding, all option changes are live and propagate accordingly.
 
 - **Interested in the agenda?** [How to render an agenda instead of a calendar &#8594;](https://demo.mobiscroll.com/angular/agenda/daily-weekly-monthly-annual-agenda#)
 
@@ -18,22 +18,29 @@ Thanks to property binding and all option changes are live and propagate accordi
 
 ## Implementation instructions
 
-- Define three view configs controlled by a state variable:
-  - Month: `{ calendar: { type: 'month' }, agenda: { type: 'month' } }`
-  - Week: `{ calendar: { type: 'week' }, agenda: { type: 'week' } }`
-  - Day: `{ agenda: { type: 'day' } }`
-- Use `renderHeader` (Angular: `headerTemplate`, Vue: `#header` slot) to build a custom header: `CalendarNav` on the left, an icon-only `SegmentedGroup` in the center with three `Segmented` items (`material-event-note` for month, `material-date-range` for week, `material-view-day` for day), and `CalendarPrev` and `CalendarNext` on the right.
-- When the segmented selection changes, update the active view config. JS/jQuery: call `inst.setOptions({ view: ... })` instead of binding a reactive prop.
-- Load events from a remote endpoint using `getJson` and assign them to `data`; in JavaScript and jQuery, call `inst.setEvents(events)` in the callback.
+- Define three configurations of the `view` option, and start with the month.
+- Month: `view: { calendar: { type: 'month' }, agenda: { type: 'month' } }`
+- Week: `view: { calendar: { type: 'week' }, agenda: { type: 'week' } }`
+- Day: `view: { agenda: { type: 'day' } }`
+- The three items of the segmented control have only an icon: `material-event-note` for month, `material-date-range` for week, and `material-view-day` for day. A `div` around the control, with the classes `mbsc-flex mbsc-flex-1-0 mbsc-justify-content-center`, puts it in the center of the header.
+- Build the header in an `ng-template` inside `<mbsc-eventcalendar>`, and pass its reference to `[headerTemplate]`: an `mbsc-calendar-nav`, the centered `div` with an `mbsc-segmented-group` of three `mbsc-segmented` items (each with a `value` and an `icon`), then `mbsc-calendar-prev` and `mbsc-calendar-next`. When the `ng-template` is not inside the calendar, its title and arrows stay empty, without an error.
+- Bind the group to a field of the component with `[(ngModel)]` (import `FormsModule`). In its `(change)` handler, set the field that is bound to `[view]` by the selected value. The demo does it in a `setTimeout`, and then calls `markForCheck()` of the `ChangeDetectorRef`.
+- Put the calendar into a `div` with the class `md-switching-view-cont`. In CSS, `.md-switching-view-cont .mbsc-segmented { margin: 0; }`, `.md-switching-view-cont .mbsc-segmented .mbsc-segmented-button { padding: 0 1px; }` and `.md-switching-view-cont .mbsc-segmented .mbsc-icon { font-size: 20px; }` make the segmented control compact. The Material and Windows themes need `.md-switching-view-cont .mbsc-segmented.mbsc-material, .md-switching-view-cont .mbsc-segmented.mbsc-windows { padding: 0; }` as well, and Windows also `.md-switching-view-cont .mbsc-segmented-button.mbsc-windows { border: 0; }`.
+- Give the `mbsc-calendar-nav` the class `cal-header-nav`.
+- `.cal-header-nav { width: 165px; }` keeps the segmented control in place when the title changes. In the Material theme, `.cal-header-nav .mbsc-calendar-title.mbsc-material { font-size: 16px; }` makes the title smaller. Without the CSS of the segmented control and the title, the header can be wider than the screen of a phone, and the arrows are then out of sight.
+- Set `encapsulation: ViewEncapsulation.None` on the component, so that the CSS reaches the elements of the calendar.
+- Give this `div` around the calendar a height, for example `height: 100%` when all of its parents have a height too. The agenda then scrolls below the calendar, and the selected day and the list follow each other. Without a height, the calendar grows with the list, the whole page scrolls, and the two don't follow each other.
+- The demo loads its events as JSON from `https://node.mobiscroll.com/trial/events/?vers=5`.
+- Load the events in `ngOnInit` with `HttpClient`: `get(url).subscribe(...)`. When they arrive, set the field that is bound to `[data]`, and call `markForCheck()` of the `ChangeDetectorRef`.
 
 ## What this demo shows
 
 - This demo switches an event calendar instance between month, week, and day layouts from a segmented control in the header.
 - **Header control** The center area of the header contains a segmented control for switching between month, week, and day views represented with icons.
-- **Calendar header** The top-left side shows the current month and year or the current date in case of day view, while the top-right side includes blue previous and next navigation arrows.
-- **Month view** The default layout shows a mobile month calendar at the top and a monthly agenda below it.
-- **Month view** Dates that have events are marked with a small dot in the day cell.
-- **Monthly agenda** Under the month view, events are grouped by date in a monthy agenda vertical list, with sticky date headers as the user scrolls.
+- **Calendar header** The top-left side shows the current month and year or the current date in case of day view, while the top-right side includes previous and next navigation arrows.
+- **Month view** The default layout shows a month calendar at the top and a monthly agenda below it.
+- **Event markers** Dates that have events are marked with a small dot in the day cell.
+- **Monthly agenda** Under the month view, events are grouped by date in a monthly agenda vertical list, with sticky date headers as the user scrolls.
 - **Month and agenda sync** Scrolling the agenda updates the selected date in the month calendar so it stays aligned with the visible event group.
 - **Date selection** Clicking a date in the month calendar navigates the agenda to that date and reveals its events.
 - **Week view** Switching to week view shows a week calendar at the top and a weekly agenda below it.
