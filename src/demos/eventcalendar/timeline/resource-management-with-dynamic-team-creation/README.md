@@ -13,7 +13,7 @@ Resources can be created by dragging and dropping an external element onto the t
 - Enable the timeline to receive external resources by setting `externalResourceDrop` to `true`.
 - Initialize the external resources (containers) as `draggable` components.
 
-Set up a container as draggable with the `mbsc-draggable` directive. Pass a skeleton event definition through the `dragData` option which will be added to the event calendar on drop. If omitted, a default event will be created.
+Set up a container as draggable with the `mbsc-draggable` directive. Set its `type` to `resource`, and pass a resource definition through the `dragData` option, which will be added to the timeline on drop.
 
 Use the `onResourceCreate` for triggering a custom logic on drop like showing a toast.
 
@@ -22,11 +22,11 @@ Use the `onResourceCreate` for triggering a custom logic on drop like showing a 
 Additionally resource can be removed by dragging them out from the timeline and dropping them
 onto an external drop container. To activate this, you will need to:
 
-- Enable the timeline to allow dragging events out by setting `externalResourceDrag` to `true`.
+- Enable the timeline to allow dragging resources out by setting `externalResourceDrag` to `true`.
 
 - Initialize the `dropcontainer`.
 
-Use the `dropcontainer` component and its `onItemDrop` event to handle dropped events.
+Use the `dropcontainer` component and its `onItemDrop` event to handle dropped resources.
 
 Resources can also be dropped on another timeline with `externalResourceDrop` enabled.
 

@@ -4,9 +4,9 @@ To see this example live, check it out on our [demo page](https://demo.mobiscrol
 
 ## Demo description
 
-This example demonstrates how can the Timeline navigated externally. Here we have a two-pane layout with a Datepicker on the left and a Timeline on the right. Changing date on the Datepicker will trigger the date change on the Timeline.
+This example demonstrates how the Timeline can be navigated externally. Here we have a two-pane layout with a Datepicker on the left and a Timeline on the right. Changing the date on the Datepicker will trigger the date change on the Timeline.
 
-The Datepicker and the Timeline binds to the same selected value which makes sure that the displayed dates will be in sync in both of the components.
+The Datepicker and the Timeline bind to the same selected value which makes sure that the displayed dates will be in sync in both of the components.
 The Datepicker uses the `ngModel` binding and the Timeline its `selectedDate` option to update the displayed date on the view.
 
 ## Implementation instructions

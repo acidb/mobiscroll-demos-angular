@@ -9,6 +9,8 @@ When enabled, a drag handle icon will appear next to each resource, allowing use
 
 When a resource is dropped into a new position, the `onResourceOrderUpdate` lifecycle event is triggered. To prevent the resource order from being updated, return `false` in the handler function of this event.
 
+The handler has to be in the `[options]` object.
+
 Use the `immutableData` option to ensure the original data remains unchanged when validating resource positions after a drop.
 
 ## Implementation instructions
