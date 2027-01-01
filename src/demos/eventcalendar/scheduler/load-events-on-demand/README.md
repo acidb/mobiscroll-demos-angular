@@ -22,6 +22,7 @@ Use the `onPageLoading` lifecycle event to load the data at runtime. You can [le
 - **On-demand loading** is driven by `(onPageLoading)`, which fires on the initial load and on every page navigation. Inside the handler, read the year, the month and the day from `args.firstDay`, the shown day: `args.firstDay.getFullYear()`, `args.firstDay.getMonth()`, `args.firstDay.getDate()`.
 - Build the address from them: `https://node.mobiscroll.com/trial/weeklyevents/?year=YYYY&month=M&day=D`. The month is zero-based, as `getMonth()` returns it: `11` is December. The answer is a JSON array.
 - Fetch it as JSON with `HttpClient.get(url)`. When the data arrives, map each returned item to `{ start, end: item.end || '', allDay, title, color }`, set the events field of the component to the new array, call `markForCheck()` of the `ChangeDetectorRef`, so that the calendar shows them, and show a toast with `New events loaded`. Bind the field to `[data]`.
+- Use only the answer to the last request: count the requests, and skip an answer when a newer request was sent since then, so that no older events replace the newer ones.
 - The toast is `toast({ message })` of the `Notifications` service. Add `Notifications` to the `providers` of the component. With server-side rendering, show it only in the browser (`isPlatformBrowser`), because it needs the DOM.
 - The calendar fills the height that it gets and scrolls inside it.
 - Give the element around the calendar a height, for example `height: 100%` on it and on every element around it up to the page.
