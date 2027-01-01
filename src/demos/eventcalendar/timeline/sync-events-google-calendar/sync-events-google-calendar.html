@@ -32,7 +32,7 @@
 
       <div class="md-google-calendar-buttons">
         @if (!isLoggedIn) {
-        <mbsc-button (click)="logIn()" class="md-sync-events-google-button">Sync my google calendars </mbsc-button>
+        <mbsc-button (click)="logIn()" class="md-sync-events-google-button">Sync my Google calendars </mbsc-button>
         } @if (isLoggedIn) {
         <mbsc-button #calButton (click)="openPopup()" class="md-sync-events-google-button">My Calendars </mbsc-button>
         }
@@ -46,7 +46,7 @@
   <mbsc-popup [options]="popupOptions" [anchor]="myAnchor" #popup>
     <div class="mbsc-form-group-inset mbsc-align-center">
       <p class="mbsc-italic mbsc-txt-muted">
-        Editing events sync back to your calendar when enabled. You'll be asked for confirmation on every action.
+        Editing events sync back to your calendar when enabled. You'll be asked for confirmation before an event is updated or deleted.
       </p>
     </div>
     <div class="mbsc-form-group-inset">

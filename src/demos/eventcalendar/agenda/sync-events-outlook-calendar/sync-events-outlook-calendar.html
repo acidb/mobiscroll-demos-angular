@@ -24,12 +24,12 @@
 
 <mbsc-popup #popup [anchor]="myAnchor" [options]="popupOptions">
   <div class="mbsc-form-group-inset">
-    <div class="mbsc-form-group-title">My calendars</div>
+    <div class="mbsc-form-group-title">My Calendars</div>
     @for (cal of myCalendars; track cal) {
     <mbsc-switch [label]="cal.name" [(ngModel)]="calendarData[cal.id].checked" (change)="toggleCalendar($event, cal.id)"></mbsc-switch>
     }
   </div>
   <div class="mbsc-form-group-inset">
-    <mbsc-button class="mbsc-button-block" (click)="signOut()">Sign out of my account</mbsc-button>
+    <mbsc-button class="mbsc-button-block" (click)="signOut()">Log out of my account</mbsc-button>
   </div>
 </mbsc-popup>

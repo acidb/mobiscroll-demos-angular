@@ -3,12 +3,12 @@
     @if (!isLoggedIn) {
     <div class="mbsc-form-group-inset mbsc-align-center">
       <p class="mbsc-italic mbsc-txt-muted">Log into your Google account to view and edit your Google Calendar events</p>
-      <mbsc-button class="md-sync-events-google-button mbsc-button-block" (click)="logIn()">Sync my google calendars </mbsc-button>
+      <mbsc-button class="md-sync-events-google-button mbsc-button-block" (click)="logIn()">Sign in with Google </mbsc-button>
     </div>
     } @if (isLoggedIn) {
     <div class="mbsc-form-group-inset mbsc-align-center">
       <p class="mbsc-italic mbsc-txt-muted">
-        Editing events sync back to your calendar when enabled. You'll be asked for confirmation on every action.
+        Editing events sync back to your calendar when enabled. You'll be asked for confirmation before an event is updated or deleted.
       </p>
     </div>
     <div class="mbsc-form-group-inset">
