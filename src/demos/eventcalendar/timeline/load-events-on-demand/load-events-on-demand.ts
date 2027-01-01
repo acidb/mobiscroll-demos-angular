@@ -24,7 +24,6 @@ export class AppComponent {
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
-  lastRequest = 0;
   myResources = [
     {
       id: 1,
@@ -59,7 +58,6 @@ export class AppComponent {
       timeline: { type: 'day' },
     },
     onPageLoading: (args) => {
-      const request = ++this.lastRequest;
       const year = args.firstDay.getFullYear();
       const month = args.firstDay.getMonth();
       const day = args.firstDay.getDate();
@@ -67,11 +65,6 @@ export class AppComponent {
       this.http
         .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/weeklyevents/?year=' + year + '&month=' + month + '&day=' + day)
         .subscribe((data) => {
-          // Skip outdated answers: only the last request counts
-          if (request !== this.lastRequest) {
-            return;
-          }
-
           const newEvents = [];
 
           for (const d of data) {

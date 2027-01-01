@@ -36,7 +36,6 @@ export class AppComponent implements OnInit {
   isLoading = false;
   firstDay!: Date;
   lastDay!: Date;
-  lastRequest = 0;
   view = 'month';
   calView: MbscEventcalendarView = {
     calendar: { labels: true },
@@ -62,29 +61,20 @@ export class AppComponent implements OnInit {
   };
 
   loadEvents(): void {
-    const request = ++this.lastRequest;
-
     setTimeout(() => {
       this.isLoading = true;
       this.cdr.markForCheck();
       googleCalendarSync
         .getEvents(CALENDAR_ID, this.firstDay, this.lastDay)
         .then((resp: any) => {
-          // Skip outdated answers: only the last request counts
-          if (request !== this.lastRequest) {
-            return;
-          }
-
           this.myEvents = resp;
           this.isLoading = false;
           this.cdr.markForCheck();
         })
         .catch((error: any) => {
-          if (request === this.lastRequest) {
-            this.isLoading = false;
-            this.cdr.markForCheck();
-            this.onError(error);
-          }
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          this.onError(error);
         });
     });
   }

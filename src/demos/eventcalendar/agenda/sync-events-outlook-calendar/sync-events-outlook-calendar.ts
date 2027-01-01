@@ -39,8 +39,6 @@ export class AppComponent implements OnInit {
 
   calendarData: Record<string, { checked: boolean }> = {};
   calendarIds: string[] = [];
-  lastRequest = 0;
-  lastSession = 0;
   isLoggedIn = false;
   isLoading = false;
   startDate!: Date;
@@ -66,8 +64,21 @@ export class AppComponent implements OnInit {
     this.endDate = args.viewEnd;
     clearTimeout(this.timer);
     this.timer = setTimeout(() => {
-      if (this.calendarIds.length) {
-        this.loadEvents();
+      if (outlookCalendarSync.isSignedIn()) {
+        this.isLoading = true;
+        outlookCalendarSync
+          .getEvents(this.calendarIds, this.startDate, this.endDate)
+          .then((resp) => {
+            this.myEvents = resp;
+            this.isLoading = false;
+            this.cdr.markForCheck();
+          })
+          .catch((error) => {
+            this.isLoading = false;
+            this.cdr.markForCheck();
+            this.onError(error);
+          });
+        this.cdr.markForCheck();
       }
     }, 200);
   }
@@ -79,18 +90,11 @@ export class AppComponent implements OnInit {
   }
 
   onSignedIn(): void {
-    const session = ++this.lastSession;
-
     this.isLoggedIn = true;
     this.calendarIds = [];
     outlookCalendarSync
       .getCalendars()
       .then((calendars) => {
-        // Skip the answer after a log-out
-        if (session !== this.lastSession) {
-          return;
-        }
-
         calendars.sort((a: { isDefaultCalendar: boolean }) => (a.isDefaultCalendar ? -1 : 1));
 
         for (const c of calendars) {
@@ -98,23 +102,25 @@ export class AppComponent implements OnInit {
           this.calendarData[c.id] = { checked: true };
         }
 
+        this.isLoading = true;
         this.myCalendars = calendars;
         this.cdr.markForCheck();
 
-        this.loadEvents();
+        return outlookCalendarSync.getEvents(this.calendarIds, this.startDate, this.endDate);
+      })
+      .then((resp) => {
+        this.myEvents = resp;
+        this.isLoading = false;
+        this.cdr.markForCheck();
       })
       .catch((error) => {
-        if (session === this.lastSession) {
-          this.onError(error);
-        }
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        this.onError(error);
       });
   }
 
   onSignedOut(): void {
-    // The answers of running requests are outdated too
-    ++this.lastRequest;
-    ++this.lastSession;
-    this.isLoading = false;
     this.calendarIds = [];
     this.calendarData = {};
     this.isLoggedIn = false;
@@ -123,41 +129,25 @@ export class AppComponent implements OnInit {
     this.popup.close();
   }
 
-  loadEvents(): void {
-    const request = ++this.lastRequest;
-
-    this.isLoading = true;
-    // An error that getEvents() throws at once goes to the same catch
-    Promise.resolve()
-      .then(() => outlookCalendarSync.getEvents(this.calendarIds, this.startDate, this.endDate))
-      .then((resp) => {
-        // Skip outdated answers: only the last request counts
-        if (request !== this.lastRequest) {
-          return;
-        }
-
-        // Leave out the calendars that were switched off in the meantime
-        this.myEvents = resp.filter((event: MbscCalendarEvent) => this.calendarIds.includes(event['outlookCalendarId']));
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      })
-      .catch((error) => {
-        if (request === this.lastRequest) {
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.onError(error);
-        }
-      });
-    this.cdr.markForCheck();
-  }
-
   toggleCalendar(ev: Event, calendarId: string): void {
     const checked = (ev.target as HTMLInputElement).checked;
     this.calendarData[calendarId].checked = checked;
 
     if (checked) {
       this.calendarIds = [...this.calendarIds, calendarId];
-      this.loadEvents();
+      this.isLoading = true;
+      outlookCalendarSync
+        .getEvents([calendarId], this.startDate, this.endDate)
+        .then((resp) => {
+          this.myEvents = [...this.myEvents, ...resp];
+          this.isLoading = false;
+          this.cdr.markForCheck();
+        })
+        .catch((error) => {
+          this.isLoading = false;
+          this.cdr.markForCheck();
+          this.onError(error);
+        });
     } else {
       this.calendarIds = this.calendarIds.filter((id) => id !== calendarId);
       this.myEvents = this.myEvents.filter((event) => event['outlookCalendarId'] !== calendarId);

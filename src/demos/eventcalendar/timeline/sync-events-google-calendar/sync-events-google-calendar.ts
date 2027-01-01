@@ -43,8 +43,6 @@ export class AppComponent implements OnInit {
   isLoggedIn = false;
   isLoading = false;
   calendarIds: string[] = [];
-  lastRequest = 0;
-  lastSession = 0;
   myCalendars: any = [];
   readonlyCalendars: string[] = [];
   startDate!: Date;
@@ -68,8 +66,24 @@ export class AppComponent implements OnInit {
       this.endDate = args.viewEnd;
       clearTimeout(this.debounce);
       this.debounce = setTimeout(() => {
-        if (this.calendarIds.length) {
-          this.loadEvents();
+        if (googleCalendarSync.isSignedIn()) {
+          this.isLoading = true;
+          googleCalendarSync
+            .getEvents(this.calendarIds, this.startDate, this.endDate)
+            .then((resp: any) => {
+              resp.forEach((event: any) => {
+                event.resource = event.googleCalendarId;
+              });
+              this.myEvents = resp;
+              this.isLoading = false;
+              this.cdr.markForCheck();
+            })
+            .catch((error: any) => {
+              this.isLoading = false;
+              this.cdr.markForCheck();
+              this.onError(error);
+            });
+          this.cdr.markForCheck();
         }
       }, 200);
     },
@@ -82,15 +96,9 @@ export class AppComponent implements OnInit {
             message: 'This calendar is readonly',
           });
         } else {
-          const session = this.lastSession;
           googleCalendarSync
             .addEvent(calendarId, event)
             .then((resp: any) => {
-              // Skip the answer after a log-out
-              if (session !== this.lastSession) {
-                return;
-              }
-
               resp.resource = event.resource;
               this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), resp];
               this.notify.toast({
@@ -118,21 +126,15 @@ export class AppComponent implements OnInit {
             const event = args.event;
             if (result) {
               const calendarId = event['googleCalendarId'];
-              const session = this.lastSession;
               googleCalendarSync
                 .updateEvent(calendarId, event)
                 .then(() => {
-                  // Skip the answer after a log-out
-                  if (session !== this.lastSession) {
-                    return;
-                  }
-
                   this.notify.toast({
                     message: 'Event updated on "' + this.calendarData[calendarId].name + '" calendar',
                   });
                 })
                 .catch((error: any) => {
-                  this.myEvents = this.myEvents.map((item) => (item.id === event.id ? args.oldEvent! : item));
+                  this.myEvents = [...this.myEvents.filter((item) => item.id !== event.id), args.oldEvent!];
                   this.cdr.markForCheck();
                   this.onError(error);
                 });
@@ -155,15 +157,9 @@ export class AppComponent implements OnInit {
             if (result) {
               const event = args.event;
               const calendarId = event['googleCalendarId'];
-              const session = this.lastSession;
               googleCalendarSync
                 .deleteEvent(calendarId, event)
                 .then(() => {
-                  // Skip the answer after a log-out
-                  if (session !== this.lastSession) {
-                    return;
-                  }
-
                   this.myEvents = this.myEvents.filter((item) => item.id !== event.id);
                   this.notify.toast({
                     message: 'Event deleted from "' + this.calendarData[calendarId].name + '" calendar',
@@ -194,17 +190,10 @@ export class AppComponent implements OnInit {
       apiKey: '<YOUR_GOOGLE_API_KEY>',
       clientId: '<YOUR_GOOGLE_CLIENT_ID>',
       onSignedIn: () => {
-        const session = ++this.lastSession;
-
         this.isLoggedIn = true;
         googleCalendarSync
           .getCalendars()
           .then((calendars: any) => {
-            // Skip the answer after a log-out
-            if (session !== this.lastSession) {
-              return;
-            }
-
             const newCalendarIds = [];
             const newResources = [];
             const readonlyCals = [];
@@ -225,6 +214,7 @@ export class AppComponent implements OnInit {
             this.myResources = newResources;
             this.readonlyCalendars = readonlyCals;
 
+            this.isLoading = true;
             this.myInvalids = [
               {
                 recurring: {
@@ -234,21 +224,29 @@ export class AppComponent implements OnInit {
               },
             ];
 
-            this.loadEvents();
+            googleCalendarSync
+              .getEvents(this.calendarIds, this.startDate, this.endDate)
+              .then((resp: any) => {
+                resp.forEach((event: any) => {
+                  event.resource = event.googleCalendarId;
+                });
+                this.myEvents = resp;
+                this.isLoading = false;
+                this.cdr.markForCheck();
+              })
+              .catch((error: any) => {
+                this.isLoading = false;
+                this.cdr.markForCheck();
+                this.onError(error);
+              });
             this.cdr.markForCheck();
           })
           .catch((error: any) => {
-            if (session === this.lastSession) {
-              this.onError(error);
-            }
+            this.onError(error);
           });
         this.cdr.markForCheck();
       },
       onSignedOut: () => {
-        // The answers of running requests are outdated too
-        ++this.lastRequest;
-        ++this.lastSession;
-        this.isLoading = false;
         this.isLoggedIn = false;
         this.isEditable = false;
         this.popup.close();
@@ -274,35 +272,6 @@ export class AppComponent implements OnInit {
     this.isEditable = ev.target.checked;
   }
 
-  loadEvents(): void {
-    const request = ++this.lastRequest;
-
-    this.isLoading = true;
-    googleCalendarSync
-      .getEvents(this.calendarIds, this.startDate, this.endDate)
-      .then((resp: any) => {
-        // Skip outdated answers: only the last request counts
-        if (request !== this.lastRequest) {
-          return;
-        }
-
-        resp.forEach((event: any) => {
-          event.resource = event.googleCalendarId;
-        });
-        this.myEvents = resp;
-        this.isLoading = false;
-        this.cdr.markForCheck();
-      })
-      .catch((error: any) => {
-        if (request === this.lastRequest) {
-          this.isLoading = false;
-          this.cdr.markForCheck();
-          this.onError(error);
-        }
-      });
-    this.cdr.markForCheck();
-  }
-
   toggleCalendars(ev: any, calendarId: string): void {
     const checked = ev.target.checked;
     this.calendarData[calendarId].checked = checked;
@@ -316,7 +285,27 @@ export class AppComponent implements OnInit {
       this.calendarIds = this.calendarIds.filter((id) => id !== calendarId);
     }
 
-    this.loadEvents();
+    if (this.calendarIds.length === 0) {
+      this.myEvents = [];
+      return;
+    }
+
+    this.isLoading = true;
+    googleCalendarSync
+      .getEvents(this.calendarIds, this.startDate, this.endDate)
+      .then((resp: any) => {
+        resp.forEach((event: any) => {
+          event.resource = event.googleCalendarId;
+        });
+        this.myEvents = resp;
+        this.isLoading = false;
+        this.cdr.markForCheck();
+      })
+      .catch((error: any) => {
+        this.isLoading = false;
+        this.cdr.markForCheck();
+        this.onError(error);
+      });
   }
 
   openPopup(): void {

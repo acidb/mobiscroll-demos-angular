@@ -30,7 +30,6 @@ export class AppComponent {
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
-  lastRequest = 0;
   myResources = [
     { id: 1, name: 'Resource 1', color: '#FF5733' },
     { id: 2, name: 'Resource 2', color: '#33FF57' },
@@ -55,18 +54,12 @@ export class AppComponent {
       timeline: { type: 'month', resolutionHorizontal: 'hour' },
     },
     onVirtualLoading: (args: MbscVirtualLoadEvent) => {
-      const request = ++this.lastRequest;
       const start = formatDate('YYYY-MM-DD', args.viewStart);
       const end = formatDate('YYYY-MM-DD', args.viewEnd);
 
       this.http
         .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/load-data-scroll/?start=' + start + '&end=' + end)
         .subscribe((data: any) => {
-          // Skip outdated answers: only the last request counts
-          if (request !== this.lastRequest) {
-            return;
-          }
-
           this.myEvents = data.events;
           this.cdr.detectChanges();
           this.notify.toast({

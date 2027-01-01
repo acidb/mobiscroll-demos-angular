@@ -34,9 +34,6 @@ export class AppComponent {
   datetimeInvalid = [];
   multipleLabels = [];
   multipleInvalid = [];
-  lastSingle?: Date;
-  lastDatetime?: Date;
-  lastMultiple?: Date;
 
   singleSettings: MbscDatepickerOptions = {
     display: 'inline',
@@ -45,14 +42,10 @@ export class AppComponent {
     max: maxDate,
     pages: 'auto',
     onPageLoading: (args) => {
-      this.lastSingle = args.firstDay;
       this.getPrices(args.firstDay, (bookings: any) => {
-        // Skip a late answer for an earlier page
-        if (args.firstDay === this.lastSingle) {
-          this.singleLabels = bookings.labels;
-          this.singleInvalid = bookings.invalid;
-          this.cdr.markForCheck();
-        }
+        this.singleLabels = bookings.labels;
+        this.singleInvalid = bookings.invalid;
+        this.cdr.markForCheck();
       });
     },
   };
@@ -67,14 +60,10 @@ export class AppComponent {
     maxTime: '19:59',
     stepMinute: 60,
     onPageLoading: (args) => {
-      this.lastDatetime = args.firstDay;
       this.getDatetimes(args.firstDay, (bookings: any) => {
-        // Skip a late answer for an earlier page
-        if (args.firstDay === this.lastDatetime) {
-          this.datetimeLabels = bookings.labels;
-          this.datetimeInvalid = bookings.invalid;
-          this.cdr.markForCheck();
-        }
+        this.datetimeLabels = bookings.labels;
+        this.datetimeInvalid = bookings.invalid;
+        this.cdr.markForCheck();
       });
     },
   };
@@ -87,14 +76,10 @@ export class AppComponent {
     pages: 'auto',
     selectMultiple: true,
     onPageLoading: (args) => {
-      this.lastMultiple = args.firstDay;
       this.getBookings(args.firstDay, (bookings: any) => {
-        // Skip a late answer for an earlier page
-        if (args.firstDay === this.lastMultiple) {
-          this.multipleLabels = bookings.labels;
-          this.multipleInvalid = bookings.invalid;
-          this.cdr.markForCheck();
-        }
+        this.multipleLabels = bookings.labels;
+        this.multipleInvalid = bookings.invalid;
+        this.cdr.markForCheck();
       });
     },
   };

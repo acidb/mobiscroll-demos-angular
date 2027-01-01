@@ -33,22 +33,15 @@ export class AppComponent {
   ) {}
 
   myEvents: MbscCalendarEvent[] = [];
-  lastRequest = 0;
   myView: MbscEventcalendarView = { agenda: { type: 'month' } };
 
   onPageLoading(event: MbscPageLoadingEvent): void {
-    const request = ++this.lastRequest;
     const year = event.firstDay.getFullYear();
     const month = event.firstDay.getMonth();
 
     this.http
       .get<MbscCalendarEvent[]>('https://node.mobiscroll.com/trial/monthlyevents/?year=' + year + '&month=' + month + '&vers=5')
       .subscribe((resp) => {
-        // Skip outdated answers: only the last request counts
-        if (request !== this.lastRequest) {
-          return;
-        }
-
         this.myEvents = resp;
         // The toast needs the DOM: during server-side rendering the events load, but no toast is shown
         if (isPlatformBrowser(this.platformId)) {
