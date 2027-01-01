@@ -21,11 +21,9 @@
         <mbsc-eventcalendar
           #timeline
           [data]="tasks"
-          [dragToMove]="true"
-          [dragToCreate]="true"
+          [dragBetweenResources]="false"
           [externalResourceDrop]="true"
           [externalResourceDrag]="true"
-          [externalDrag]="true"
           [resources]="installers"
           [view]="myView"
           [resourceHeaderTemplate]="customResourceHeaderTemplate"
