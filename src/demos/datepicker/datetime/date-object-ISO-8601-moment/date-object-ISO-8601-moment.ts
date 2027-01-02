@@ -18,6 +18,7 @@ export class AppComponent {
   date: Date | undefined;
   iso: string | undefined;
   momentJs: any;
+  moment = moment;
 
   setDate(): void {
     this.date = new Date(2020, 10, 15, 10, 45);

@@ -238,6 +238,10 @@ export class AppComponent implements OnInit {
       this.notify.toast({
         message: args.event.title + ' unscheduled',
       });
+      const event: MyEvent = args.event;
+      event.unscheduled = true;
+      this.appointments = [...this.appointments, event];
+      this.cdr.markForCheck();
     },
     onEventDragEnter: () => {
       this.myColors = [
@@ -263,12 +267,7 @@ export class AppComponent implements OnInit {
     return eventLength + ' hour' + (eventLength > 1 ? 's' : '');
   }
 
-  onItemDrop(args: any): void {
-    if (args.data) {
-      const event: MyEvent = args.data;
-      event.unscheduled = true;
-      this.appointments = [...this.appointments, event];
-    }
+  onItemDrop(): void {
     this.contBg = '';
   }
 

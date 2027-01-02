@@ -25,7 +25,13 @@
       <mbsc-button (click)="setMoment()">Set: 2020-03-06T15:30:00+02:00</mbsc-button>
     </div>
     <div>
-      <mbsc-datepicker [controls]="['calendar']" [(ngModel)]="momentJs" returnFormat="moment" label="Moment JS"></mbsc-datepicker>
+      <mbsc-datepicker
+        [controls]="['calendar']"
+        [(ngModel)]="momentJs"
+        returnFormat="moment"
+        [moment]="moment"
+        label="Moment JS"
+      ></mbsc-datepicker>
     </div>
   </div>
   <div class="mbsc-padding">Return value: {{momentJs ? momentJs.format() : ''}}</div>

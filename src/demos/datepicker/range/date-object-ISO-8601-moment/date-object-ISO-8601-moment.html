@@ -38,9 +38,12 @@
         select="range"
         [(ngModel)]="momentJs"
         returnFormat="moment"
+        [moment]="moment"
         label="Moment JS"
       ></mbsc-datepicker>
     </div>
   </div>
-  <div class="mbsc-padding">Return value: {{momentJs ? (momentJs[0].format() + ' - ' + momentJs[1].format()) : ''}}</div>
+  <div class="mbsc-padding">
+    Return value: {{momentJs ? (momentJs[0] ? momentJs[0].format() : '') + (momentJs[1] ? ' - ' + momentJs[1].format() : '') : ''}}
+  </div>
 </mbsc-page>
