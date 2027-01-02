@@ -40,7 +40,7 @@ You can also use the `onResourceDragLeave` and `onResourceDragEnter`, and the dr
 
 - Use `view: { timeline: { type: 'day', startTime: '07:00', endTime: '18:00', resourceReorder: true } }`. `resourceReorder: true` allows drag-reordering of resources within the timeline, with a drag handle in each row.
 - Set `externalResourceDrop: true` to allow resources dragged from the sidebar to be added to the timeline, and `externalResourceDrag: true` to allow timeline resources to be dragged back out.
-- Set `dragToMove: true` and `dragToCreate: true` to let users move and create the tasks, and `externalDrag: true` to let them be dragged out of the timeline.
+- Set `dragBetweenResources: false` to prevent events from being reassigned across team members. It counts as soon as events can be moved, with `dragToMove: true`, which the demo doesn't set.
 - Define the timeline resources as a two-level tree of team groups (`eventCreation: false`, `reorder: false`) with installer leaf nodes in `children` (`id`, `name`, `color`, and a custom `title`). When a team has no members, give it a single placeholder child (`placeholder: true`, `reorder: false`) with a descriptive name like "Drag Technicians here".
 - Add two tasks of the day for each technician, also for those in the list: `resource` is the `id` of the technician, so the tasks appear as soon as the technician is in a team.
 - Lay out the page with the grid classes: an element with `mbsc-grid mbsc-no-padding`, in it one with `mbsc-row`, and in that the list with `mbsc-col-sm-3` and the timeline with `mbsc-col-sm-9`. From a width of 576px they stand side by side.
@@ -48,7 +48,7 @@ You can also use the `onResourceDragLeave` and `onResourceDragEnter`, and the dr
 - Put an `mbsc-dropcontainer` around the sidebar list. In `(onItemDrop)`, check that `args.dataType === 'resource'` and add `args.data` back to the available installers. After adding, call `scrollIntoView()` on the last card (`@ViewChildren`) to bring the returned installer into view, when the card is drawn.
 - In `(onResourceCreate)`, remove the dropped installer from the available installers by ID, and show a toast announcing that the person was added to `args.parent.name`, with `toast({ message })` of the `Notifications` service, which stands in the `providers` of the component.
 - In `(onResourceDelete)`, show a toast announcing the removal from `args.parent.name`.
-- In `(onResourceOrderUpdate)`, show a toast when `args.parent` and `args.oldParent` both exist (indicating a cross-team move). It also comes when a technician is added or removed: then only one of the two exists. Remove the placeholder child from the destination team (`args.parent.children`) and, if the source team is now empty, push a new placeholder child onto its `children` array.
+- In `(onResourceOrderUpdate)`, show a toast when `args.parent` and `args.oldParent` both exist (a move to another team, or to another place in the same team). It also comes when a technician is added or removed: then only one of the two exists. Remove the placeholder child from the destination team (`args.parent.children`) and, if the source team is now empty, push a new placeholder child onto its `children` array.
 - Use `resourceHeaderTemplate`, with an `ng-template`, to render a "Set up teams" label alongside an "Add team" `mbsc-button` (`variant="outline"`).
 - Use `resourceTemplate`, with an `ng-template` (`let-resource`), to handle three cases: parent/group nodes (they have `children`) render just the team name; placeholder nodes render a styled placeholder label; leaf nodes render a colored avatar (first letter of the name), the installer's name, and their job title.
 - In the Add team handler, set the field that is bound to `[resources]` to a new array with a new group at its end, with a placeholder child, then call `navigateToEvent({ start: new Date(), resource })` of the calendar component, which you get with `@ViewChild`, with the new resource ID to scroll the timeline to the newly added team.
@@ -77,8 +77,7 @@ You can also use the `onResourceDragLeave` and `onResourceDragEnter`, and the dr
 - **Current time** A vertical line with a time label marks the current time.
 - **Event cards** Events appear as colored cards with a left color stripe, job name, and exact start and end time.
 - **Event positioning** Events are placed by assigned resource, date, start time, and end time.
-- **Event interaction** Events highlight on hover. They can be dragged to another time or technician, created by dragging across an empty time range, and deleted with the Delete or Backspace key.
-- **Hover behavior** Hovering over the time grid shows a time indicator that follows the cursor in 15-minute increments.
+- **Event interaction** Events highlight on hover. Creating, moving, resizing and deleting events is not turned on.
 - **Event selection** Clicking an event selects and highlights it.
 - **Scrolling** Horizontal and vertical scrolling support larger technician lists, multiple installer teams, and extended schedules.
 
